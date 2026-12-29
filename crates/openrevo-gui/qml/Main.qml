@@ -14,7 +14,7 @@ ApplicationWindow {
     height: 620
     minimumWidth: 560
     minimumHeight: 420
-    // --tray: старт свёрнутым в трей (автозапуск при входе).
+    // --tray：启动时折叠到托盘（登录自启动）。
     visible: Qt.application.arguments.indexOf("--tray") < 0
     title: "Open Revo"
 
@@ -23,7 +23,7 @@ ApplicationWindow {
         onShowRequested: win.showWindow()
     }
 
-    // Язык интерфейса: ctl хранит выбор (ru, en, zh) в настройках пользователя.
+    // 界面语言：ctl 保存用户选择（ru、en、zh）。
     readonly property string lang: ctl.language || "ru"
     readonly property var languages: Strings.languages
     readonly property int languageIndex: {
@@ -39,7 +39,7 @@ ApplicationWindow {
         return entry ? (entry[win.lang] !== undefined ? entry[win.lang] : entry.ru) : key;
     }
 
-    // trf("key", value1, value2) подставляет значения вместо %1, %2.
+    // trf("key", value1, value2) 用值替换 %1、%2。
     function trf(key) {
         let text = win.tr(key);
         for (let i = 1; i < arguments.length; ++i)
@@ -51,13 +51,14 @@ ApplicationWindow {
         return Strings.localize(win.lang, text);
     }
 
-    // Строка бэкенда приходит от демона по-русски («tuxedo_io (3 режима)»).
+    // 后端字符串来自守护进程（中文，例如“tuxedo_io (3 种模式)”）。
     function backendText(text) {
         if (!text)
             return "";
-        if (text === Strings.strings["backend.mock"].ru)
+        if (text.startsWith("mock"))
             return win.tr("backend.mock");
-        return text.replace(/\((\d+) режима\)/, (match, n) => "(" + win.trf("backend.modes", n) + ")");
+        return text.replace(/\((\d+) 种模式\)/,
+                            (match, n) => "(" + win.trf("backend.modes", n) + ")");
     }
 
     function modeTitle(mode) {
@@ -94,7 +95,7 @@ ApplicationWindow {
         return lines.join("\n");
     }
 
-    // --- Трей ---
+    // --- 托盘 ---
     property bool quitting: false
 
     function showWindow() {
@@ -110,7 +111,7 @@ ApplicationWindow {
         }
     }
 
-    // Строки состояния — в подсказке и в меню трея.
+    // 状态行——用于提示和托盘菜单。
     readonly property string trayModeLine: ctl.connected ? win.trf("tray.mode", win.modeTitle(ctl.perfMode))
                                                          : win.tr("tray.no_daemon")
     readonly property string trayCpuLine: ctl.cpuTemp < 0 ? "" :
@@ -214,7 +215,7 @@ ApplicationWindow {
         }
     }
 
-    // Отладка: openrevo-gui --page N --screenshot файл.png
+    // 调试：openrevo-gui --page N --screenshot 文件.png
     function argValue(name) {
         const a = Qt.application.arguments;
         const i = a.indexOf(name);
@@ -225,7 +226,7 @@ ApplicationWindow {
         interval: 800
         running: win.argValue("--screenshot") !== ""
         onTriggered: {
-            // Фигурные скобки нужны: с выражением-стрелкой здесь падал захват кадра.
+            // 这里必须使用花括号：改成箭头表达式会导致截图崩溃。
             body.grabToImage(r => {
                 r.saveToFile(win.argValue("--screenshot"));
                 Qt.quit();
@@ -237,7 +238,7 @@ ApplicationWindow {
         const page = win.argValue("--page");
         if (page !== "")
             nav.currentIndex = parseInt(page);
-        // Без трея скрытое окно было бы не открыть.
+        // 没有托盘时，隐藏的窗口将无法打开。
         if (!win.visible && !tray.available)
             win.showWindow();
         ctl.listenInstances();
@@ -245,8 +246,8 @@ ApplicationWindow {
     }
 
     Timer {
-        // Питание приходит событием (listenEvents); мощность, частота,
-        // температура и вентиляторы меняются сами.
+        // 电源状态通过事件传入（listenEvents）；功耗、频率、
+        // 温度和风扇会自动更新。
         interval: win.visible ? 2000 : 5000
         running: true
         repeat: true
@@ -257,20 +258,20 @@ ApplicationWindow {
     readonly property bool canSwitchModes: ctl.connected && ctl.profilesAvailable >= 3
 
     readonly property var modeColor: ({ office: "#38bdf8", balanced: "#34d399", turbo: "#fbbf24" })
-    // Замеры для этой модели: {режим: [длительный, кратковременный]}, Вт.
+    // 本机型的实测数据：{模式: [持续, 短时]}，W。
     readonly property var modeLimits: JSON.parse(ctl.modeLimits || "{}")
 
     readonly property var chargeColor: ({
         high_capacity: "#fbbf24", balanced: "#34d399", stationary: "#38bdf8"
     })
-    // До скольких процентов заряжает профиль (если драйвер умеет лимит заряда).
+    // 每个配置充到百分之多少（如果驱动支持充电上限）。
     readonly property var chargeLimitOf: ({ high_capacity: 100, balanced: 80, stationary: 60 })
     readonly property bool hasChargeLimit: ctl.chargeLimit >= 0
-    // До скольких процентов батарея зарядится сейчас.
+    // 当前电池会充到百分之多少。
     readonly property int chargeUpTo: win.hasChargeLimit && ctl.chargeLimitActive
                                       && ctl.chargeLimit > 0 && ctl.chargeLimit < 100 ? ctl.chargeLimit : 100
 
-    // Подсветка: на какой уровень включать (последний ненулевой).
+    // 背光：开启时使用哪一级（最近一次非零值）。
     property int kbdOnLevel: 0
     Connections {
         target: ctl
@@ -286,7 +287,7 @@ ApplicationWindow {
         { key: "blue", c: "#0000ff" }, { key: "purple", c: "#a000ff" }
     ]
 
-    // 16800 → «16,8 В».
+    // 16800 → “16,8 V”。
     function volts(mv) {
         const value = (mv / 1000).toFixed(1);
         return (win.lang === "ru" ? value.replace(".", ",") : value) + " " + win.tr("unit.volt");
@@ -329,7 +330,7 @@ ApplicationWindow {
             anchors.fill: parent
             spacing: 0
 
-            // Предупреждения
+            // 警告
             Pane {
                 Layout.fillWidth: true
                 visible: warning.text.length > 0
@@ -358,7 +359,7 @@ ApplicationWindow {
                 Layout.fillHeight: true
                 spacing: 0
 
-                // Меню разделов.
+                // 分区菜单。
                 Rectangle {
                     Layout.preferredWidth: 232
                     Layout.fillHeight: true
@@ -392,7 +393,7 @@ ApplicationWindow {
                                      : "transparent"
                                 Behavior on color { ColorAnimation { duration: 120 } }
 
-                                // Полоска у выбранного пункта.
+                                // 选中项旁的竖条。
                                 Rectangle {
                                     visible: navItem.current
                                     width: 3
@@ -438,7 +439,7 @@ ApplicationWindow {
                     Layout.margins: 16
                     currentIndex: nav.currentIndex
 
-                    // --- Производительность ---
+                    // --- 性能 ---
                     ScrollView {
                         id: perfScroll
                         clip: true
@@ -481,7 +482,7 @@ ApplicationWindow {
                                            ? win.trf("mode.limits_battery", limits[0], limits[1])
                                            : win.trf("mode.limits_ac", limits[0], limits[1]))
                                         : "")
-                                    // Не даём кнопке переключиться до ответа демона.
+                                    // 等待守护进程响应前，不要让按钮立即切换。
                                     onClicked: {
                                         checked = Qt.binding(() => ctl.perfMode === mode);
                                         ctl.setPerf(mode);
@@ -495,7 +496,7 @@ ApplicationWindow {
                             text: win.trf("perf.unknown_mode", ctl.perfRaw.toString(16).padStart(2, "0"))
                         }
 
-                        // Карточка «сейчас».
+                        // “当前”卡片。
                         Rectangle {
                             Layout.fillWidth: true
                             implicitHeight: nowCol.implicitHeight + 28
@@ -543,15 +544,14 @@ ApplicationWindow {
                                     }
                                 }
 
-                                // Вентиляторы.
+                                // 风扇。
                                 RowLayout {
                                     Layout.fillWidth: true
                                     visible: ctl.fan1 >= 0
                                     spacing: 16
 
-                                    // Модель — число, а не массив со значениями: массив
-                                    // собирался бы заново на каждом обновлении, строки
-                                    // пересоздавались бы, и полоска росла бы от нуля.
+                                    // 模型使用数字，而不是值数组：数组每次刷新都会重建，
+                                    // 行也会被重建，进度条就会从零开始增长。
                                     Repeater {
                                         model: 2
                                         RowLayout {
@@ -566,7 +566,7 @@ ApplicationWindow {
                                             Image {
                                                 source: "img/fan.svg"
                                                 sourceSize: Qt.size(22, 22)
-                                                // Крутится, пока вентилятор работает.
+                                                // 风扇转动时旋转。
                                                 RotationAnimation on rotation {
                                                     from: 0; to: 360
                                                     duration: Math.max(300, 3000 - fanRow.v * 25)
@@ -660,7 +660,7 @@ ApplicationWindow {
                     }
                     }
 
-                    // --- Батарея ---
+                    // --- 电池 ---
                     ScrollView {
                         id: batScroll
                         clip: true
@@ -684,7 +684,7 @@ ApplicationWindow {
                             font.bold: true
                         }
 
-                        // Карточка состояния.
+                        // 状态卡片。
                         Rectangle {
                             Layout.fillWidth: true
                             implicitHeight: card.implicitHeight + 32
@@ -716,7 +716,7 @@ ApplicationWindow {
                                                              "Discharging": win.tr("batt.state.discharging"),
                                                              "Not charging": win.tr("batt.state.not_charging"),
                                                              "Full": win.tr("batt.state.full") };
-                                                // Зарядку остановил лимит, а не что-то непонятное.
+                                                // 充电是被充电上限停下的，而不是其他异常原因。
                                                 if (ctl.batteryStatus === "Not charging" && ctl.acOnline === 1
                                                         && win.chargeUpTo < 100 && ctl.batteryCapacity >= win.chargeUpTo - 2)
                                                     return win.trf("batt.held_at", win.chargeUpTo);
@@ -743,7 +743,7 @@ ApplicationWindow {
                                     }
                                 }
 
-                                // Полоса заряда.
+                                // 电量条。
                                 Item {
                                     Layout.fillWidth: true
                                     implicitHeight: 26
@@ -765,7 +765,7 @@ ApplicationWindow {
                                             Behavior on width { NumberAnimation { duration: 300 } }
                                         }
                                     }
-                                    // Носик батареи.
+                                    // 电池正极。
                                     Rectangle {
                                         x: bar.width + 2; y: 7
                                         width: 5; height: 12; radius: 2
@@ -788,7 +788,7 @@ ApplicationWindow {
                                     }
                                 }
 
-                                // Циклы и напряжение заряда — из памяти EC (демон, только чтение).
+                                // 循环次数和充电电压——来自 EC 内存（守护进程，只读）。
                                 Label {
                                     id: voltageLine
                                     color: "#999999"
@@ -888,7 +888,7 @@ ApplicationWindow {
                     }
                     }
 
-                    // --- Клавиатура ---
+                    // --- 键盘 ---
                     ColumnLayout {
                         spacing: 12
 
@@ -898,7 +898,7 @@ ApplicationWindow {
                             font.bold: true
                         }
 
-                        // Подсветка.
+                        // 背光。
                         RowLayout {
                             Layout.fillWidth: true
                             visible: ctl.kbdBrightness >= 0
@@ -1042,7 +1042,7 @@ ApplicationWindow {
                         Item { Layout.fillHeight: true }
                     }
 
-                    // --- Система ---
+                    // --- 系统 ---
                     ScrollView {
                         id: sysScroll
                         clip: true
@@ -1104,7 +1104,7 @@ ApplicationWindow {
 
                             Item { implicitHeight: 8; visible: ctl.usbPowershare >= 0 || ctl.acAutoBoot >= 0 }
 
-                            // Переключатель языка — над сведениями о системе.
+                            // 语言切换——位于系统信息上方。
                             RowLayout {
                                 Layout.fillWidth: true
                                 spacing: 10
@@ -1148,7 +1148,7 @@ ApplicationWindow {
                         }
                     }
 
-                    // --- О программе ---
+                    // --- 关于 ---
                     ScrollView {
                         id: aboutView
                         clip: true

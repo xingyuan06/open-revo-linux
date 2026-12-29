@@ -1,4 +1,4 @@
-//! QObject `Controller`, через который QML общается с демоном openrevod.
+//! QML 通过 QObject `Controller` 与 openrevod 守护进程通信。
 
 use std::fs;
 use std::path::PathBuf;
@@ -23,59 +23,59 @@ pub mod qobject {
         #[qml_element]
         #[qproperty(bool, connected)]
         #[qproperty(QString, error_text)]
-        /// Ошибка последнего действия (демон доступен, но команда не прошла).
+        /// 上一次操作的错误（守护进程可用，但命令失败）。
         #[qproperty(QString, action_error)]
         #[qproperty(QString, backend)]
-        /// Имя режима (`office`, `balanced`, `turbo`) или пусто, если неизвестен.
+        /// 模式名称（`office`、`balanced`、`turbo`），未知时为空。
         #[qproperty(QString, perf_mode)]
         #[qproperty(i32, perf_raw)]
-        /// 3 — драйвер включил режимы для платы, 0 — нет.
+        /// 3——驱动为该主板启用了模式；0——未启用。
         #[qproperty(i32, profiles_available)]
-        /// `high_capacity`, `balanced`, `stationary` или пусто.
+        /// `high_capacity`、`balanced`、`stationary`，或为空。
         #[qproperty(QString, charge_profile)]
-        /// Лимит заряда, % (-1 — драйвер не поддерживает; 100 — без лимита).
+        /// 充电上限百分比（-1——驱动不支持；100——无上限）。
         #[qproperty(i32, charge_limit)]
-        /// EC соблюдает лимит (`0x0742` бит 2).
+        /// EC 遵守充电上限（`0x0742` 第 2 位）。
         #[qproperty(bool, charge_limit_active)]
-        /// -1 — не поддерживается, 0 — выключен, 1 — включён.
+        /// -1——不支持，0——关闭，1——开启。
         #[qproperty(i32, fn_lock)]
-        /// Вентиляторы, % (-1 — неизвестно).
+        /// 风扇转速百分比（-1——未知）。
         #[qproperty(i32, fan1)]
         #[qproperty(i32, fan2)]
-        /// Вентиляторы на максимум: -1 — неизвестно, 0 — авто, 1 — максимум.
+        /// 风扇全速：-1——未知，0——自动，1——全速。
         #[qproperty(i32, fan_max)]
-        /// Яркость подсветки клавиатуры (-1 — подсветки нет, 0 — выключена).
+        /// 键盘背光亮度（-1——没有背光，0——关闭）。
         #[qproperty(i32, kbd_brightness)]
         #[qproperty(i32, kbd_max)]
-        /// Цвет подсветки `#rrggbb`; пусто — одноцветная.
+        /// 背光颜色 `#rrggbb`；为空表示单色。
         #[qproperty(QString, kbd_color)]
-        /// -1 — не поддерживается, 0 / 1.
+        /// -1——不支持，0 / 1。
         #[qproperty(i32, usb_powershare)]
         #[qproperty(i32, ac_auto_boot)]
-        /// Циклы батареи (-1 — неизвестно).
+        /// 电池循环次数（-1——未知）。
         #[qproperty(i32, battery_cycles)]
-        /// До какого напряжения EC заряжает и сколько просит батарея, мВ (-1 — неизвестно).
+        /// EC 充电到的电压与电池请求的电压，mV（-1——未知）。
         #[qproperty(i32, charge_voltage_mv)]
         #[qproperty(i32, full_voltage_mv)]
-        /// Снижение напряжения на банку, мВ.
+        /// 每节电芯的电压降额，mV。
         #[qproperty(i32, voltage_derating)]
-        /// Потребление пакета CPU, Вт (-1 — неизвестно).
+        /// CPU 封装功耗，W（-1——未知）。
         #[qproperty(f64, cpu_power)]
-        /// Средняя частота ядер, МГц, и температура (Tctl), °C (-1 — неизвестно).
+        /// 核心平均频率 MHz 与温度（Tctl），°C（-1——未知）。
         #[qproperty(i32, cpu_freq)]
         #[qproperty(i32, cpu_temp)]
         #[qproperty(i32, battery_capacity)]
-        /// Мощность заряда (+) или разряда (−), Вт; 0 — не идёт.
+        /// 充电（+）或放电（−）功率，W；0——无充放电。
         #[qproperty(f64, battery_power)]
-        /// Текущая, полная и паспортная ёмкость, Вт·ч (-1 — неизвестно).
+        /// 当前容量、满容量与设计容量，Wh（-1——未知）。
         #[qproperty(f64, battery_energy)]
         #[qproperty(f64, battery_energy_full)]
         #[qproperty(f64, battery_energy_design)]
         /// Charging / Discharging / Not charging / Full.
         #[qproperty(QString, battery_status)]
-        /// -1 — неизвестно, 0 — от батареи, 1 — от сети.
+        /// -1——未知，0——电池供电，1——交流供电。
         #[qproperty(i32, ac_online)]
-        /// Язык интерфейса: `ru`, `en` или `zh`.
+        /// 界面语言：`ru`、`en` 或 `zh`。
         #[qproperty(QString, language)]
         #[qproperty(QString, sys_vendor)]
         #[qproperty(QString, sys_product)]
@@ -85,7 +85,7 @@ pub mod qobject {
         #[qproperty(QString, sys_ec_version)]
         #[qproperty(QString, sys_serial)]
         #[qproperty(bool, is_mechrevo)]
-        /// JSON `{режим: [длительный, кратковременный]}` — замеры для этой модели или `{}`.
+        /// JSON `{模式: [持续, 短时]}`——该机型的实测数据，或 `{}`。
         #[qproperty(QString, mode_limits)]
         type Controller = super::ControllerRust;
 
@@ -117,19 +117,19 @@ pub mod qobject {
         #[qinvokable]
         fn request_fn_lock(self: Pin<&mut Controller>, enabled: bool);
 
-        /// Сменить язык интерфейса (`ru`, `en`, `zh`) и запомнить выбор.
+        /// 切换界面语言（`ru`、`en`、`zh`）并记住选择。
         #[qinvokable]
         fn change_language(self: Pin<&mut Controller>, language: &QString);
 
-        /// Начать принимать запросы от повторных запусков интерфейса.
+        /// 开始接收重复启动的界面发来的请求。
         #[qinvokable]
         fn listen_instances(self: Pin<&mut Controller>);
 
-        /// Перечитывать состояние сразу по событиям ACPI (питание, клавиши).
+        /// 收到 ACPI 事件（电源、按键）时立即重新读取状态。
         #[qinvokable]
         fn listen_events(self: Pin<&mut Controller>);
 
-        /// Повторный запуск попросил показать окно.
+        /// 重复启动的实例请求显示窗口。
         #[qsignal]
         fn show_requested(self: Pin<&mut Controller>);
     }
@@ -233,7 +233,7 @@ impl Default for ControllerRust {
     }
 }
 
-/// Приводит сохранённый код языка к одному из поддерживаемых.
+/// 将保存的语言代码归一为支持的语言之一。
 fn normalize_language(code: Option<&str>) -> &'static str {
     match code {
         Some("en") => "en",
@@ -242,7 +242,7 @@ fn normalize_language(code: Option<&str>) -> &'static str {
     }
 }
 
-/// Файл настроек интерфейса: `$XDG_CONFIG_HOME/openrevo/gui.json`.
+/// 界面设置文件：`$XDG_CONFIG_HOME/openrevo/gui.json`。
 fn settings_path() -> Option<PathBuf> {
     let base = std::env::var_os("XDG_CONFIG_HOME")
         .map(PathBuf::from)
@@ -265,7 +265,7 @@ fn load_language() -> &'static str {
     )
 }
 
-/// Сохраняет язык, не затирая остальные поля файла настроек.
+/// 保存语言，不覆盖设置文件中的其他字段。
 fn save_language(language: &str) {
     let Some(path) = settings_path() else { return };
     let mut settings = read_settings().unwrap_or_else(|| serde_json::json!({}));
@@ -285,16 +285,16 @@ struct PowerSupply {
     capacity: Option<i32>,
     status: Option<String>,
     ac: Option<bool>,
-    /// Вт, со знаком: + заряд, − разряд.
+    /// W，带符号：+ 充电，− 放电。
     power: Option<f64>,
     energy: Option<f64>,
     energy_full: Option<f64>,
     energy_design: Option<f64>,
 }
 
-/// Батарея и сетевое питание из `/sys/class/power_supply` (root не нужен).
-/// Батарея этого ноутбука отдаёт заряд в мкА·ч, поэтому энергия считается
-/// через паспортное напряжение, если `energy_*` нет.
+/// 来自 `/sys/class/power_supply` 的电池与交流电源信息（不需要 root）。
+/// 本笔记本的电池以 μA·h 报告电量，因此没有 `energy_*` 时，
+/// 能量通过额定电压计算。
 fn power_supply() -> PowerSupply {
     let mut ps = PowerSupply::default();
     let read = |p: std::path::PathBuf| fs::read_to_string(p).ok().map(|s| s.trim().to_string());
@@ -334,7 +334,7 @@ fn power_supply() -> PowerSupply {
     ps
 }
 
-/// Средняя текущая частота ядер, МГц.
+/// 核心平均当前频率，MHz。
 fn cpu_freq_mhz() -> Option<i32> {
     let (mut sum, mut n) = (0u64, 0u64);
     for e in fs::read_dir("/sys/devices/system/cpu").ok()?.flatten() {
@@ -347,7 +347,7 @@ fn cpu_freq_mhz() -> Option<i32> {
     (n > 0).then(|| (sum / n / 1000) as i32)
 }
 
-/// Температура CPU (`k10temp`, Tctl), °C.
+/// CPU 温度（`k10temp`，Tctl），°C。
 fn cpu_temp_c() -> Option<i32> {
     for e in fs::read_dir("/sys/class/hwmon").ok()?.flatten() {
         let dir = e.path();
@@ -376,7 +376,7 @@ impl qobject::Controller {
             .set_battery_energy_design(ps.energy_design.unwrap_or(-1.0));
     }
 
-    /// Результат команды: ошибка демона показывается отдельно, состояние перечитывается.
+    /// 命令结果：守护进程错误单独显示，并重新读取状态。
     fn apply_action(mut self: Pin<&mut Self>, result: Result<Status, IpcError>) {
         match result {
             Err(IpcError::Daemon(e)) => {
@@ -438,7 +438,7 @@ impl qobject::Controller {
         self.as_mut().set_full_voltage_mv(v.map_or(-1, |v| i32::from(v.full_mv)));
         self.as_mut().set_voltage_derating(v.map_or(0, |v| i32::from(v.derating_per_cell())));
         self.as_mut().set_cpu_power(s.cpu_power_w.unwrap_or(-1.0));
-        // Без k10temp — температура, по которой EC крутит вентиляторы.
+        // 没有 k10temp——使用 EC 控制风扇时的温度。
         if *self.cpu_temp() < 0 {
             let t = s.ec_cpu_temp.map_or(-1, i32::from);
             self.as_mut().set_cpu_temp(t);
@@ -536,7 +536,7 @@ impl qobject::Controller {
     pub fn listen_events(self: Pin<&mut Self>) {
         let thread = self.qt_thread();
         std::thread::spawn(move || {
-            // Без событий интерфейс просто живёт на опросе по таймеру.
+            // 没有事件时，界面只依靠定时轮询。
             let Ok(listener) = acpi_events::Listener::open() else { return };
             while let Ok(events) = listener.next() {
                 let relevant = events

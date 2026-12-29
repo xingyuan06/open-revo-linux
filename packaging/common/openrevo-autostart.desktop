@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Open Revo
-Comment=Open Revo tray icon
+Comment=Open Revo 托盘图标
 Exec=openrevo-gui --tray
 Icon=openrevo
 Terminal=false

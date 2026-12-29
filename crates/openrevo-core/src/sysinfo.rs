@@ -1,4 +1,4 @@
-//! Сведения о системе из DMI.
+//! 来自 DMI 的系统信息。
 
 use std::fs;
 
@@ -16,11 +16,11 @@ pub struct SysInfo {
     pub bios_version: String,
     pub bios_date: String,
     pub ec_version: String,
-    /// Читается только от root, поэтому заполняется демоном.
+    /// 只能从 root 读取，因此由守护进程填充。
     pub serial: String,
 }
 
-/// Измеренная мощность CPU в режиме: (длительная, кратковременная), Вт.
+/// 该模式下实测的 CPU 功耗：（长时、短时），W。
 pub type ModeLimits = (u32, u32);
 
 fn dmi(name: &str) -> String {
@@ -29,8 +29,8 @@ fn dmi(name: &str) -> String {
         .unwrap_or_default()
 }
 
-/// Плата MECHREVO WUJIE 15X (Ryzen 7 8845HS) — та же платформа, что TUXEDO
-/// InfinityBook Pro Gen9 AMD (`GXxHRXx`).
+/// MECHREVO WUJIE 15X（Ryzen 7 8845HS）主板——与 TUXEDO
+/// InfinityBook Pro Gen9 AMD（`GXxHRXx`）是同一平台。
 pub const BOARD_WUJIE15X: &str = "WUJIE15-GX5HRXG";
 
 impl SysInfo {
@@ -59,7 +59,7 @@ impl SysInfo {
         self.vendor == "MECHREVO" && self.board == "WUJIE Series-X5SP4NAG"
     }
 
-    /// Замеры stress-ng от USB-C PD 100 Вт (docs/HARDWARE.md).
+    /// 来自 USB-C PD 100 W 的 stress-ng 实测（docs/HARDWARE.md）。
     pub fn mode_limits(&self, mode: PerfMode) -> Option<ModeLimits> {
         if !self.is_wujie15x() && !self.is_wujie15x_pro() {
             return None;
@@ -71,7 +71,7 @@ impl SysInfo {
         })
     }
 
-    /// От батареи прошивка может менять мощность при тех же битах режима.
+    /// 使用电池时，即使模式位相同，固件也可能改变功率。
     pub fn battery_mode_limits(&self, mode: PerfMode) -> Option<ModeLimits> {
         if !self.is_wujie15x_pro() {
             return None;

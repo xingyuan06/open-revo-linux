@@ -1,5 +1,5 @@
 #!/bin/sh
-# Интерфейс со встроенным Qt из /opt/openrevo.
+# 使用 /opt/openrevo 内置 Qt 的界面。
 D=/opt/openrevo
 export LD_LIBRARY_PATH="$D/lib"
 export QT_PLUGIN_PATH="$D/plugins"

@@ -1,13 +1,13 @@
 .pragma library
 
-// Языки интерфейса. Названия не переводятся: их выбирают по себе.
+// 界面语言。名称不翻译：由用户按自己的语言选择。
 var languages = [
     { code: "ru", name: "Русский" },
     { code: "en", name: "English" },
     { code: "zh", name: "中文" }
 ]
 
-// Строки интерфейса: ключ → {ru, en, zh}. Плейсхолдеры %1, %2…
+// 界面字符串：键 → {ru, en, zh}。占位符为 %1、%2……
 var strings = {
     "app.no_daemon": {
         ru: "нет связи с демоном", en: "no daemon connection", zh: "未连接守护进程"
@@ -268,12 +268,12 @@ var strings = {
     "err.connection": {
         ru: "нет связи с демоном openrevod (%1): %2",
         en: "cannot reach the openrevod daemon (%1): %2",
-        zh: "无法连接 openrevod 守护进程（%1）：%2"
+        zh: "无法连接到 openrevod 守护进程（%1）：%2"
     },
     "err.bad_reply": {
         ru: "непонятный ответ демона: %1: %2",
         en: "unexpected daemon response: %1: %2",
-        zh: "守护进程响应无法解析：%1：%2"
+        zh: "无法解析守护进程的响应：%1: %2"
     },
     "err.bad_request": {
         ru: "неверный запрос: %1",
@@ -283,12 +283,12 @@ var strings = {
     "err.driver_missing": {
         ru: "нет /dev/tuxedo_io (%1): модуль tuxedo_io не загружен или драйвер не собран под это ядро",
         en: "missing /dev/tuxedo_io (%1): the tuxedo_io module is not loaded or the driver is not built for this kernel",
-        zh: "缺少 /dev/tuxedo_io（%1）：未加载 tuxedo_io 模块，或驱动未针对当前内核构建"
+        zh: "未找到 /dev/tuxedo_io（%1）：tuxedo_io 模块未加载或驱动未针对此内核编译"
     },
     "err.not_uniwill": {
         ru: "tuxedo_io не нашёл интерфейс Uniwill: это не ноутбук на платформе Uniwill",
         en: "tuxedo_io did not find the Uniwill interface: this is not a Uniwill-platform laptop",
-        zh: "tuxedo_io 未找到 Uniwill 接口：这不是 Uniwill 平台笔记本"
+        zh: "tuxedo_io 未找到 Uniwill 接口：这不是 Uniwill 平台的笔记本"
     },
     "err.no_ec_mem": {
         ru: "окно памяти EC недоступно",
@@ -298,23 +298,23 @@ var strings = {
     "err.ioctl_unsupported": {
         ru: "ioctl %1: драйвер не поддерживает это для этой модели (%2)",
         en: "ioctl %1: the driver does not support this on this model (%2)",
-        zh: "ioctl %1：驱动不支持此机型的该功能（%2）"
+        zh: "ioctl %1: 驱动不支持此型号的该功能（%2）"
     },
     "err.no_kbd_led": {
         ru: "нет подсветки клавиатуры в /sys/class/leds",
         en: "no keyboard backlight in /sys/class/leds",
-        zh: "/sys/class/leds 中没有键盘背光"
+        zh: "在 /sys/class/leds 中未找到键盘背光"
     },
     "err.no_path": { ru: "нет %1", en: "missing %1", zh: "缺少 %1" },
     "err.no_charge_profiles": {
         ru: "драйвер не поддерживает профили заряда для этой модели",
         en: "the driver does not support charging profiles for this model",
-        zh: "驱动不支持此机型的充电配置"
+        zh: "驱动不支持此型号的充电配置"
     },
     "err.unknown_charge_profile": {
         ru: "неизвестный профиль заряда «%1»",
         en: "unknown charging profile “%1”",
-        zh: "未知充电配置“%1”"
+        zh: "未知的充电配置「%1」"
     },
     "err.single_color": {
         ru: "подсветка одноцветная",
@@ -324,22 +324,22 @@ var strings = {
     "err.no_battery_cycles": {
         ru: "EC не отдал число циклов",
         en: "EC did not report the cycle count",
-        zh: "EC 未提供循环次数"
+        zh: "EC 未返回循环次数"
     },
     "err.bad_voltage": {
         ru: "EC отдал неправдоподобное напряжение заряда",
         en: "EC reported an implausible charging voltage",
-        zh: "EC 报告的充电电压不合理"
+        zh: "EC 返回的充电电压不合理"
     },
     "err.profile_not_applied": {
         ru: "профиль заряда «%1» не включился: стоит «%2»",
         en: "charging profile “%1” did not apply; it is set to “%2”",
-        zh: "充电配置“%1”未生效，当前为“%2”"
+        zh: "充电配置「%1」未启用：当前为「%2」"
     },
     "err.limit_range": {
         ru: "лимит заряда %1%: допустимо от %2 до %3",
         en: "charge limit %1%: allowed range is %2 to %3",
-        zh: "充电上限 %1%：允许范围为 %2 至 %3"
+        zh: "充电上限 %1%：允许范围为 %2 到 %3"
     },
     "err.limit_not_written": {
         ru: "лимит заряда %1% не записался: EC сообщает %2%",
@@ -349,44 +349,64 @@ var strings = {
     "err.limit_not_enabled": {
         ru: "лимит заряда %1% записан, но EC его не включил (0x0742 бит 2 = 0)",
         en: "charge limit %1% was written, but EC did not enable it (0x0742 bit 2 = 0)",
-        zh: "充电上限 %1% 已写入，但 EC 未启用（0x0742 位 2 = 0）"
+        zh: "充电上限 %1% 已写入，但 EC 未启用它（0x0742 第 2 位 = 0）"
     },
     "err.mode_not_applied": {
         ru: "режим «%1» не включился: EC сообщает 0x%2",
         en: "mode “%1” did not apply: EC reports 0x%2",
-        zh: "模式“%1”未生效：EC 报告 0x%2"
+        zh: "模式「%1」未启用：EC 报告 0x%2"
     },
     "err.fan_not_enabled": {
         ru: "вентиляторы на максимум: EC не включил",
         en: "fans at maximum: EC did not enable them",
-        zh: "风扇全速：EC 未启用"
+        zh: "风扇全速：EC 未开启"
     },
     "err.fan_not_disabled": {
         ru: "вентиляторы на максимум: EC не выключил",
         en: "fans at maximum: EC did not disable them",
-        zh: "风扇全速：EC 未停用"
+        zh: "风扇全速：EC 未关闭"
     },
     "err.no_modes_board": {
         ru: "драйвер не включил режимы для платы «%1» — переключение режимов недоступно",
         en: "the driver did not enable modes for board “%1” — mode switching is unavailable",
-        zh: "驱动未为主板“%1”启用模式——无法切换模式"
+        zh: "驱动未为主板“%1”启用模式——模式切换不可用"
     },
     "err.no_modes": {
         ru: "драйвер не включил режимы для этой платы (нужен патч с её именем, см. docs/HARDWARE.md)",
         en: "the driver did not enable modes for this board (a patch containing its name is required, see docs/HARDWARE.md)",
-        zh: "驱动未为此主板启用模式（需要包含其名称的补丁，见 docs/HARDWARE.md）"
+        zh: "驱动未为此主板启用模式（需要带其名称的补丁，见 docs/HARDWARE.md）"
     },
     "err.unknown_mode": {
         ru: "неизвестный режим: %1",
         en: "unknown mode: %1",
         zh: "未知模式：%1"
     },
-    "err.prefix.perf": { ru: "режим: ", en: "mode: ", zh: "模式：" },
+    "err.limit_unsupported": {
+        ru: "лимит в процентах недоступен на этой модели. Для выбора профиля используйте openrevo charge",
+        en: "percentage charging limits are unavailable on this model. Use openrevo charge to select a profile",
+        zh: "此机型不支持百分比充电上限。请使用 openrevo charge 选择充电配置"
+    },
+    "err.prefix.perf": { ru: "режим: ", en: "mode: ", zh: "模式: " },
     "err.prefix.charge_profile": {
-        ru: "профиль заряда: ", en: "charging profile: ", zh: "充电配置："
+        ru: "профиль заряда: ", en: "charging profile: ", zh: "充电配置: "
     },
     "err.prefix.charge_limit": {
-        ru: "лимит заряда: ", en: "charge limit: ", zh: "充电上限："
+        ru: "лимит заряда: ", en: "charge limit: ", zh: "充电上限: "
+    },
+    "err.acpi_group": {
+        ru: "нет группы acpi_mc_group",
+        en: "acpi_mc_group group not found",
+        zh: "未找到 acpi_mc_group 组"
+    },
+    "err.ec_window_open": {
+        ru: "окно EC %1: %2",
+        en: "EC window %1: %2",
+        zh: "EC 窗口 %1：%2"
+    },
+    "err.ec_window_check": {
+        ru: "окно EC %1 не похоже на MECHREVO (паспортная ёмкость %2)",
+        en: "EC window %1 does not look like MECHREVO (design capacity %2)",
+        zh: "EC 窗口 %1 不像 MECHREVO（额定容量 %2）"
     },
 
     "about.text": {
@@ -435,71 +455,62 @@ function tf(lang, key) {
     return text;
 }
 
-// Демон и ядро отвечают по-русски. Переводим известные сообщения на лету,
-// чтобы предупреждения в окне не оставались на другом языке.
+// 守护进程和内核的旧版本以俄语返回消息，新版本以中文返回消息。
+// 对已知消息按当前界面语言重新输出，未知消息保持原样。
 function localize(lang, text) {
-    if (!text || lang === "ru")
+    if (!text)
         return text;
     return text.split("\n").map(function (line) {
         return localizeLine(lang, line);
     }).join("\n");
 }
 
+function templateRegex(template) {
+    var pattern = template.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    pattern = pattern.replace(/%(\d)/g, "(.*)");
+    return new RegExp("^" + pattern + "$");
+}
+
+var prefixKeys = [
+    "err.prefix.perf",
+    "err.prefix.charge_profile",
+    "err.prefix.charge_limit"
+];
+
+var errorPatterns = [];
+for (var errorKey in strings) {
+    if (errorKey.indexOf("err.") !== 0 || errorKey.indexOf("err.prefix.") === 0)
+        continue;
+    errorPatterns.push({
+        key: errorKey,
+        patterns: [templateRegex(strings[errorKey].zh), templateRegex(strings[errorKey].ru)]
+    });
+}
+
 function localizeLine(lang, line) {
     if (!line)
         return line;
-    var m;
+    var i, j, key, prefix, match;
 
-    if ((m = line.match(/^нет связи с демоном openrevod \((.*)\): (.*)$/)))
-        return tf(lang, "err.connection", m[1], m[2]);
-    if ((m = line.match(/^непонятный ответ демона: (.*): (.*)$/)))
-        return tf(lang, "err.bad_reply", m[1], m[2]);
-    if ((m = line.match(/^неверный запрос: (.*)$/)))
-        return tf(lang, "err.bad_request", m[1]);
-    if ((m = line.match(/^нет \/dev\/tuxedo_io \((.*)\): модуль tuxedo_io не загружен или драйвер не собран под это ядро$/)))
-        return tf(lang, "err.driver_missing", m[1]);
-    if ((m = line.match(/^ioctl (0x[0-9a-f]+): драйвер не поддерживает это для этой модели \((.*)\)$/)))
-        return tf(lang, "err.ioctl_unsupported", m[1], m[2]);
-    if ((m = line.match(/^режим: (.*)$/)))
-        return tr(lang, "err.prefix.perf") + localizeLine(lang, m[1]);
-    if ((m = line.match(/^профиль заряда: (.*)$/)))
-        return tr(lang, "err.prefix.charge_profile") + localizeLine(lang, m[1]);
-    if ((m = line.match(/^лимит заряда: (.*)$/)))
-        return tr(lang, "err.prefix.charge_limit") + localizeLine(lang, m[1]);
-    if ((m = line.match(/^режим «(.*)» не включился: EC сообщает 0x([0-9a-f]+)$/)))
-        return tf(lang, "err.mode_not_applied", m[1], m[2]);
-    if ((m = line.match(/^профиль заряда «(.*)» не включился: стоит «(.*)»$/)))
-        return tf(lang, "err.profile_not_applied", m[1], m[2]);
-    if ((m = line.match(/^лимит заряда (\d+)%: допустимо от (\d+) до (\d+)$/)))
-        return tf(lang, "err.limit_range", m[1], m[2], m[3]);
-    if ((m = line.match(/^лимит заряда (\d+)% не записался: EC сообщает (\d+)%$/)))
-        return tf(lang, "err.limit_not_written", m[1], m[2]);
-    if ((m = line.match(/^лимит заряда (\d+)% записан, но EC его не включил \(0x0742 бит 2 = 0\)$/)))
-        return tf(lang, "err.limit_not_enabled", m[1]);
-    if ((m = line.match(/^драйвер не включил режимы для платы «(.*)» — переключение режимов недоступно$/)))
-        return tf(lang, "err.no_modes_board", m[1]);
-    if ((m = line.match(/^неизвестный профиль заряда «(.*)»$/)))
-        return tf(lang, "err.unknown_charge_profile", m[1]);
-    if ((m = line.match(/^неизвестный режим: (.*)$/)))
-        return tf(lang, "err.unknown_mode", m[1]);
-    if ((m = line.match(/^нет (\/.*)$/)))
-        return tf(lang, "err.no_path", m[1]);
+    for (i = 0; i < prefixKeys.length; ++i) {
+        key = prefixKeys[i];
+        for (j = 0; j < 2; ++j) {
+            prefix = strings[key][j === 0 ? "zh" : "ru"];
+            if (prefix && line.indexOf(prefix) === 0)
+                return tr(lang, key) + localizeLine(lang, line.slice(prefix.length));
+        }
+    }
 
-    var exact = {
-        "err.not_uniwill": true,
-        "err.no_ec_mem": true,
-        "err.no_kbd_led": true,
-        "err.no_charge_profiles": true,
-        "err.single_color": true,
-        "err.no_battery_cycles": true,
-        "err.bad_voltage": true,
-        "err.fan_not_enabled": true,
-        "err.fan_not_disabled": true,
-        "err.no_modes": true
-    };
-    for (var key in exact) {
-        if (line === strings[key].ru)
-            return tr(lang, key);
+    for (i = 0; i < errorPatterns.length; ++i) {
+        for (j = 0; j < errorPatterns[i].patterns.length; ++j) {
+            match = line.match(errorPatterns[i].patterns[j]);
+            if (match) {
+                var text = tr(lang, errorPatterns[i].key);
+                for (var k = 1; k < match.length; ++k)
+                    text = text.split("%" + k).join(match[k]);
+                return text;
+            }
+        }
     }
     return line;
 }

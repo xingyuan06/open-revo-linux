@@ -1,5 +1,5 @@
 #!/bin/bash
-# Без root: замены make, DKMS и systemd существуют только в каталоге теста.
+# 无需 root：make、DKMS 和 systemd 的替身只存在于测试目录中。
 set -euo pipefail
 cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)

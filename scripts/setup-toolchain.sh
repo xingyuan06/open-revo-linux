@@ -1,9 +1,9 @@
 #!/bin/bash
-# Ставит всё для сборки в .toolchain/ внутри проекта (в систему ничего не ставится):
-# Rust через rustup, Qt 6.8.3 через aqtinstall.
-# Нужны: curl, python3, gcc/g++, make и системная libGL (mesa).
+# 将全部构建所需组件安装到项目内的 .toolchain/（不安装到系统）：
+# 通过 rustup 安装 Rust，通过 aqtinstall 安装 Qt 6.8.3。
+# 需要：curl、python3、gcc/g++、make 和系统 libGL（mesa）。
 #
-# Если download.qt.io недоступен, укажите зеркало, например:
+# 如果 download.qt.io 不可访问，请指定镜像，例如：
 #   QT_MIRROR=https://mirror.yandex.ru/mirrors/qt.io/ ./scripts/setup-toolchain.sh
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -22,8 +22,8 @@ if [ ! -d "$TC/qt/$QT_VERSION/gcc_64" ]; then
     "$TC/venv/bin/pip" install --quiet aqtinstall
     AQT_CFG=() AQT_BASE=()
     if [ -n "${QT_MIRROR:-}" ]; then
-        # Контрольные суммы aqt по умолчанию берёт с download.qt.io — если он
-        # недоступен, установка зависает. Зеркало тогда и источник сумм.
+        # aqt 默认从 download.qt.io 获取校验和——如果该站点不可用，
+        # 安装会卡住。此时镜像也是校验和的来源。
         printf '[aqt]\nbaseurl: %s\n\n[mirrors]\ntrusted_mirrors:\n    %s\nfallbacks:\n    %s\n' \
             "$QT_MIRROR" "$QT_MIRROR" "$QT_MIRROR" > "$TC/aqt-settings.ini"
         AQT_CFG=(-c "$TC/aqt-settings.ini")
@@ -33,10 +33,10 @@ if [ ! -d "$TC/qt/$QT_VERSION/gcc_64" ]; then
         linux desktop "$QT_VERSION" linux_gcc_64 -O "$TC/qt"
 fi
 
-# Линковщику нужен libGL.so (dev-симлинк), а в системе часто есть только libGL.so.1.
+# 链接器需要 libGL.so（开发用符号链接），而系统中通常只有 libGL.so.1。
 mkdir -p "$TC/linkfix"
 GL="$(/sbin/ldconfig -p | awk '/libGL\.so\.1 .*x86-64/ {print $NF; exit}')"
-[ -n "$GL" ] || { echo "не найдена libGL.so.1 (пакет mesa-libGL / libgl1)" >&2; exit 1; }
+[ -n "$GL" ] || { echo "未找到 libGL.so.1（软件包 mesa-libGL / libgl1）" >&2; exit 1; }
 ln -sf "$GL" "$TC/linkfix/libGL.so"
 
-echo "Готово. Дальше: source env.sh && cargo build --workspace"
+echo "完成。接下来：source env.sh && cargo build --workspace"

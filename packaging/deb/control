@@ -8,8 +8,8 @@ Conflicts: tuxedo-drivers
 Section: utils
 Priority: optional
 Homepage: https://github.com/AbyssMoon/open-revo-linux
-Description: Performance modes and charging profile for MECHREVO (Uniwill) laptops
- Performance modes (office / balanced / turbo), battery charging profile and
- Fn Lock on MECHREVO laptops built on the Uniwill / TongFang platform.
- Includes the openrevod daemon (systemd), the tray GUI started at login, the
- openrevo CLI and tuxedo-drivers with MECHREVO patches built by DKMS.
+Description: MECHREVO（Uniwill）笔记本的性能模式与充电配置
+ MECHREVO 笔记本（基于 Uniwill / TongFang 平台）的性能模式（办公 / 均衡 / 极速）、
+ 电池充电配置和 Fn Lock。
+ 包含 openrevod 守护进程（systemd）、登录时启动的托盘界面、
+ openrevo 命令行和带 MECHREVO 补丁的 tuxedo-drivers（由 DKMS 构建）。

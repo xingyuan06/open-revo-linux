@@ -1,9 +1,9 @@
 #!/bin/sh
-# Общая часть установки пакета (RPM %post и deb postinst):
-#   dkms-setup.sh install ВЕРСИЯ  — собрать драйвер под все ядра с заголовками,
-#                                   убрать старые версии, перезагрузить модули;
-#   dkms-setup.sh remove ВЕРСИЯ   — выгрузить модули и удалить драйвер из DKMS.
-# Лежит в /opt/openrevo/libexec, чтобы спек и deb не расходились.
+# 软件包安装的公共部分（RPM %post 与 deb postinst）：
+#   dkms-setup.sh install 版本  — 为所有带内核头文件的内核构建驱动，
+#                                 移除旧版本，重新加载模块；
+#   dkms-setup.sh remove 版本   — 卸载模块并从 DKMS 中删除驱动。
+# 位于 /opt/openrevo/libexec，使 spec 与 deb 保持一致。
 NAME=openrevo-drivers
 ACTION="$1"
 VER="$2"
@@ -17,7 +17,7 @@ unload() {
 
 case "$ACTION" in
     install)
-        # Сначала собрать. При ошибке не удалять старые модули и не трогать демон.
+        # 先构建。失败时不要删除旧模块，也不要操作守护进程。
         if ! dkms status -m "$NAME" -v "$VER" | grep -q .; then
             dkms add -m "$NAME" -v "$VER" || exit 1
         fi
@@ -30,7 +30,7 @@ case "$ACTION" in
             if dkms build -m "$NAME" -v "$VER" -k "$kernel"; then
                 ready="$ready $kernel"
             else
-                echo "openrevo: ошибка сборки для $kernel. Проверьте компилятор и журнал DKMS:" >&2
+                echo "openrevo: $kernel 构建失败。请检查编译器和 DKMS 日志：" >&2
                 for log in /var/lib/dkms/"$NAME"/"$VER"/build/make.log /var/lib/dkms/"$NAME"/"$VER"/"$kernel"/*/log/make.log; do
                     [ -f "$log" ] || continue
                     echo "$log" >&2
@@ -40,7 +40,7 @@ case "$ACTION" in
             fi
         done
         if [ -z "$ready" ]; then
-            echo "openrevo: нет собранных модулей. Проверьте заголовки ядра и ошибки выше." >&2
+            echo "openrevo: 没有成功构建的模块。请检查内核头文件和上面的错误。" >&2
             exit 1
         fi
         for kernel in $ready; do
@@ -48,7 +48,7 @@ case "$ACTION" in
         done
         case " $ready " in
             *" $running "*) ;;
-            *) echo "openrevo: для текущего ядра $running драйвер не установлен. Проверьте /lib/modules/$running/build и журнал сборки." >&2
+            *) echo "openrevo: 当前内核 $running 未安装驱动。请检查 /lib/modules/$running/build 和构建日志。" >&2
                exit 1 ;;
         esac
         if [ -z "$failed" ]; then
@@ -56,10 +56,9 @@ case "$ACTION" in
                 [ "$v" = "$VER" ] || dkms remove -m "$NAME" -v "$v" --all || true
             done
         fi
-        # Загруженные модули могли остаться от прошлой версии. Демон держит
-        # /dev/tuxedo_io открытым, и tuxedo_io не выгрузится — останавливаем
-        # демон на это время. uniwill_wmi при загрузке системы подтягивает udev
-        # по WMI-устройству, а после выгрузки — нет, поэтому грузим его явно.
+        # 已加载的模块可能来自旧版本。守护进程持有 /dev/tuxedo_io 打开，
+        # tuxedo_io 无法卸载——因此在此期间停止守护进程。uniwill_wmi 在系统启动时
+        # 会通过 WMI 设备由 udev 自动加载，但卸载后不会，所以显式加载它。
         daemon_was_active=
         if systemctl is-active -q openrevod.service 2>/dev/null; then
             daemon_was_active=1
@@ -76,7 +75,7 @@ case "$ACTION" in
         dkms remove -m "$NAME" -v "$VER" --all >/dev/null 2>&1 || true
         ;;
     *)
-        echo "использование: $0 install|remove ВЕРСИЯ" >&2
+        echo "用法：$0 install|remove 版本" >&2
         exit 2
         ;;
 esac

@@ -1,13 +1,13 @@
 #!/bin/bash
-# Обновляет third_party/tuxedo-drivers/src из исходников TUXEDO:
-# скачивает архив версии UPSTREAM, сверяет SHA256, накладывает patches/*.patch
-# и оставляет только модули, которые нужны Open Revo.
+# 从 TUXEDO 源码更新 third_party/tuxedo-drivers/src：
+# 下载 UPSTREAM 版本的压缩包，校验 SHA256，应用 patches/*.patch，
+# 只保留 Open Revo 需要的模块。
 #
-#   ./scripts/update-driver.sh            — пересобрать src из текущих UPSTREAM/SHA256
-#   ./scripts/update-driver.sh 4.26.0     — перейти на новую версию (SHA256 запишется
-#                                           сам — сверьте его с GitLab вручную)
+#   ./scripts/update-driver.sh            — 用当前的 UPSTREAM/SHA256 重建 src
+#   ./scripts/update-driver.sh 4.26.0     — 切换到新版本（SHA256 会自动写入
+#                                           ——请手动与 GitLab 核对）
 #
-# После обновления поменяйте VERSION (версия модуля в DKMS) и проверьте сборку:
+# 更新后请修改 VERSION（DKMS 中的模块版本）并验证构建：
 #   ./scripts/build-driver.sh
 set -euo pipefail
 
@@ -26,7 +26,7 @@ if [ $# -eq 0 ]; then
 else
     echo "$UPSTREAM" > "$TD/UPSTREAM"
     sha256sum "$WORK/src.tar.gz" | cut -d' ' -f1 > "$TD/SHA256"
-    echo "новая версия $UPSTREAM, SHA256 $(cat "$TD/SHA256")"
+    echo "新版本 $UPSTREAM，SHA256 $(cat "$TD/SHA256")"
 fi
 
 tar -C "$WORK" -xzf "$WORK/src.tar.gz"
@@ -43,8 +43,8 @@ cp "$S"/clevo_acpi.c "$S"/clevo_wmi.c "$S"/clevo_interfaces.h "$S"/clevo_keyboar
    "$S"/uniwill_wmi.c "$S"/uniwill_interfaces.h "$S"/uniwill_keyboard.h "$S"/uniwill_leds.h \
    "$TD/src/"
 cp -r "$S"/tuxedo_io "$S"/tuxedo_compatibility_check "$TD/src/"
-# Только наши модули: остальные (nb04, nb05, ite…) уже есть в ядре или не нужны,
-# а копии из DKMS подменили бы модули ядра.
+# 只保留我们的模块：其余的（nb04、nb05、ite……）要么已在内核中，要么不需要，
+# 而且来自 DKMS 的副本会替换内核模块。
 cat > "$TD/src/Kbuild" <<'EOF'
 obj-m += clevo_acpi.o
 obj-m += clevo_wmi.o
@@ -57,4 +57,4 @@ EOF
 cp "$UP/LICENSE" "$TD/LICENSE"
 cp "$UP/files/usr/lib/modprobe.d/tuxedo-drivers-backlist-upstream-conflicts.conf" "$TD/blacklist.conf"
 
-echo "готово: $TD/src (tuxedo-drivers $UPSTREAM + $(ls "$TD"/patches/*.patch | wc -l) патча)"
+echo "完成：$TD/src（tuxedo-drivers $UPSTREAM + $(ls "$TD"/patches/*.patch | wc -l) 个补丁）"

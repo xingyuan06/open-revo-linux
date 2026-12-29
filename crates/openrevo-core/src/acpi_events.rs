@@ -1,6 +1,6 @@
-//! События ACPI из ядра: generic netlink, семейство `acpi_event`
-//! (то же, что слушает `acpid`). WMI-уведомления приходят как
-//! `wmi PNP0C14:00 0x20` — без данных, номер события читается из прошивки.
+//! 来自内核的 ACPI 事件：generic netlink 的 `acpi_event` 族
+//! （与 `acpid` 监听的是同一个）。WMI 通知以
+//! `wmi PNP0C14:00 0x20` 的形式到达——不带数据，事件编号从固件读取。
 
 use std::io;
 use std::mem;
@@ -23,7 +23,7 @@ pub struct Listener {
     fd: OwnedFd,
 }
 
-/// Атрибуты netlink: (тип, данные).
+/// netlink 属性：（类型，数据）。
 fn attrs(mut b: &[u8]) -> Vec<(u16, &[u8])> {
     let mut out = Vec::new();
     while b.len() >= 4 {
@@ -38,7 +38,7 @@ fn attrs(mut b: &[u8]) -> Vec<(u16, &[u8])> {
     out
 }
 
-/// Сообщения netlink из одного `recv`: (тип, тело после заголовка).
+/// 单次 `recv` 收到的 netlink 消息：（类型，头部之后的消息体）。
 fn messages(mut b: &[u8]) -> Vec<(u16, &[u8])> {
     let mut out = Vec::new();
     while b.len() >= NLMSG_HDR {
@@ -60,7 +60,7 @@ fn c_str(b: &[u8]) -> String {
 
 impl Listener {
     pub fn open() -> io::Result<Self> {
-        // SAFETY: обычные вызовы сокетного API; дескриптор сразу переходит в OwnedFd.
+        // 安全：常规套接字 API 调用；文件描述符立即移交 OwnedFd。
         let fd = unsafe {
             libc::socket(libc::AF_NETLINK, libc::SOCK_RAW | libc::SOCK_CLOEXEC, libc::NETLINK_GENERIC)
         };
@@ -96,7 +96,7 @@ impl Listener {
         Ok(l)
     }
 
-    /// Номер multicast-группы `acpi_mc_group` (CTRL_CMD_GETFAMILY).
+    /// `acpi_mc_group` 多播组的编号（CTRL_CMD_GETFAMILY）。
     fn resolve_group(&self) -> io::Result<u32> {
         let mut attr = Vec::new();
         attr.extend_from_slice(&((4 + FAMILY.len()) as u16).to_ne_bytes());
@@ -141,7 +141,7 @@ impl Listener {
                 }
             }
         }
-        Err(io::Error::new(io::ErrorKind::NotFound, "нет группы acpi_mc_group"))
+        Err(io::Error::new(io::ErrorKind::NotFound, "未找到 acpi_mc_group 组"))
     }
 
     fn recv(&self) -> io::Result<Vec<u8>> {
@@ -154,7 +154,7 @@ impl Listener {
         Ok(buf)
     }
 
-    /// Ждёт следующую пачку событий.
+    /// 等待下一批事件。
     pub fn next(&self) -> io::Result<Vec<AcpiEvent>> {
         let buf = self.recv()?;
         let mut out = Vec::new();

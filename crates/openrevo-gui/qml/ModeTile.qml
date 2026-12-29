@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 
-// Плитка-переключатель: картинка, подпись и (необязательно) строка под ней.
+// 切换磁贴：图片、标题，以及可选的副标题。
 AbstractButton {
     id: tile
 

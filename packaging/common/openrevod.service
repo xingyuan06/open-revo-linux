@@ -1,10 +1,10 @@
 [Unit]
-Description=Open Revo daemon (MECHREVO / Uniwill firmware)
+Description=Open Revo 守护进程（MECHREVO / Uniwill 固件）
 After=systemd-modules-load.service
 
 [Service]
-# Модули грузятся и через modules-load.d; здесь — на случай, если DKMS
-# собрал их уже после старта (первая установка, новое ядро).
+# 模块也会通过 modules-load.d 加载；这里用于 DKMS 在启动之后才完成构建的情况
+# （首次安装、新内核）。
 ExecStartPre=-/usr/sbin/modprobe -a tuxedo_keyboard uniwill_wmi tuxedo_io
 ExecStart=/opt/openrevo/bin/openrevod
 StateDirectory=openrevo

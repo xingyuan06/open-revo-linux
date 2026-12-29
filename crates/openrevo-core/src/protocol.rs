@@ -1,36 +1,35 @@
-//! Значения прошивки: режимы производительности и профили заряда.
+//! 固件取值：性能模式与充电配置。
 //!
-//! Режим живёт в регистре EC `0x0751`. tuxedo_io пишет его через
-//! `uw_set_performance_profile_v1`: сбрасывает биты `0xb0` и ставит `0xa0`,
-//! `0x00` или `0x10`. Профиль заряда — биты 4–5 регистра `0x07A6`, его
-//! tuxedo_keyboard отдаёт в sysfs (`charging_profile`). См. docs/HARDWARE.md.
+//! 模式位于 EC 寄存器 `0x0751`。tuxedo_io 通过
+//! `uw_set_performance_profile_v1` 写入：清除 `0xb0` 位，并设置 `0xa0`、
+//! `0x00` 或 `0x10`。充电配置是寄存器 `0x07A6` 的第 4–5 位，由
+//! tuxedo_keyboard 在 sysfs 中提供（`charging_profile`）。见 docs/HARDWARE.md。
 
 use serde::{Deserialize, Serialize};
 
-/// Биты режима в `0x0751`; остальные (например, `0x40` — «вентиляторы на
-/// максимум») к режиму не относятся.
+/// `0x0751` 中的模式位；其他位（例如 `0x40`——“风扇全速”）
+/// 与模式无关。
 pub const PERF_MODE_MASK: u8 = 0xb0;
 
-/// «Вентиляторы на максимум» в `0x0751`: EC крутит оба на 200/200 и не
-/// смотрит на температуру. Смена режима бит не трогает, загрузка tuxedo_io
-/// обнуляет весь регистр.
+/// `0x0751` 中的“风扇全速”：EC 将两个风扇都转到 200/200，且不
+/// 看温度。切换模式不会改动该位，加载 tuxedo_io 会清零整个寄存器。
 pub const FAN_MAX_BIT: u8 = 0x40;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PerfMode {
-    /// «Офис» в ControlCenter: PL1 25 Вт на WUJIE 15X.
+    /// ControlCenter 中的“办公”：WUJIE 15X 上 PL1 25 W。
     Office,
-    /// «Баланс»: 45 Вт.
+    /// “均衡”：45 W。
     Balanced,
-    /// «Турбо»: 65 Вт.
+    /// “极速”：65 W。
     Turbo,
 }
 
 impl PerfMode {
     pub const ALL: [PerfMode; 3] = [PerfMode::Office, PerfMode::Balanced, PerfMode::Turbo];
 
-    /// Аргумент `W_UW_PERF_PROF` (`enum uw_perf_profiles_v1`).
+    /// `W_UW_PERF_PROF` 的参数（`enum uw_perf_profiles_v1`）。
     pub fn ioctl_value(self) -> i32 {
         match self {
             PerfMode::Office => 1,
@@ -39,7 +38,7 @@ impl PerfMode {
         }
     }
 
-    /// Значение `0x0751`, которое ставит tuxedo_io (только биты режима).
+    /// tuxedo_io 设置的 `0x0751` 值（仅模式位）。
     pub fn ec_bits(self) -> u8 {
         match self {
             PerfMode::Office => 0xa0,
@@ -48,7 +47,7 @@ impl PerfMode {
         }
     }
 
-    /// Режим по сырому `0x0751` (`R_UW_MODE`).
+    /// 由原始 `0x0751`（`R_UW_MODE`）得到模式。
     pub fn from_raw(raw: u8) -> Option<Self> {
         let bits = raw & PERF_MODE_MASK;
         Self::ALL.into_iter().find(|m| m.ec_bits() == bits)
@@ -72,15 +71,15 @@ impl PerfMode {
     }
 }
 
-/// Профиль заряда в терминах tuxedo_keyboard.
+/// 用 tuxedo_keyboard 术语表示的充电配置。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ChargeProfile {
-    /// Полный заряд.
+    /// 充满。
     #[default]
     HighCapacity,
     Balanced,
-    /// Ноутбук почти всегда на зарядке.
+    /// 笔记本几乎一直插着电源。
     Stationary,
 }
 
@@ -88,7 +87,7 @@ impl ChargeProfile {
     pub const ALL: [ChargeProfile; 3] =
         [ChargeProfile::HighCapacity, ChargeProfile::Balanced, ChargeProfile::Stationary];
 
-    /// Строка в `charging_profile` (sysfs).
+    /// `charging_profile`（sysfs）中的字符串。
     pub fn name(self) -> &'static str {
         match self {
             ChargeProfile::HighCapacity => "high_capacity",
@@ -106,8 +105,8 @@ impl ChargeProfile {
         }
     }
 
-    /// До скольких процентов заряжать, если драйвер умеет лимит заряда: тогда
-    /// профиль — это лимит, а прошивочный профиль остаётся `high_capacity`.
+    /// 若驱动支持充电上限，则充电到百分之多少：此时
+    /// 配置即为上限，固件配置保持 `high_capacity`。
     pub fn limit_percent(self) -> u8 {
         match self {
             ChargeProfile::HighCapacity => CHARGE_LIMIT_MAX,
@@ -116,18 +115,18 @@ impl ChargeProfile {
         }
     }
 
-    /// Профиль по лимиту; `None` — лимит задан вручную (`openrevo limit`).
+    /// 由上限反推配置；`None` 表示上限为手动设置（`openrevo limit`）。
     pub fn from_limit(percent: u8) -> Option<Self> {
         Self::ALL.into_iter().find(|p| p.limit_percent() == percent)
     }
 }
 
-/// Лимит заряда, % (`0x07B9`). 100 — без лимита.
+/// 充电上限，%（`0x07B9`）。100 表示无上限。
 pub const CHARGE_LIMIT_MIN: u8 = 40;
 pub const CHARGE_LIMIT_MAX: u8 = 100;
 
-/// Лимит заряда и соблюдает ли его EC (`0x0742` бит 2). Без обхода из
-/// патча 0003 EC лимит не соблюдает, сколько ни пиши в `0x07B9`.
+/// 充电上限以及 EC 是否遵守它（`0x0742` 第 2 位）。没有补丁 0003 的
+/// 绕过时，无论向 `0x07B9` 写多少次，EC 都不遵守上限。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ChargeLimit {
     pub percent: u8,
@@ -135,13 +134,13 @@ pub struct ChargeLimit {
 }
 
 impl ChargeLimit {
-    /// Ограничивает ли лимит заряд на самом деле.
+    /// 上限是否真正限制充电。
     pub fn effective(self) -> bool {
         self.active && self.percent < CHARGE_LIMIT_MAX
     }
 
-    /// До скольких процентов батарея зарядится на самом деле: 100, если EC
-    /// лимит не соблюдает или он не задан (0 на заводе).
+    /// 电池实际能充到百分之多少：若 EC 不遵守上限或未设置（出厂为 0），
+    /// 则为 100。
     pub fn effective_percent(self) -> u8 {
         if self.effective() && self.percent > 0 {
             self.percent
@@ -151,35 +150,35 @@ impl ChargeLimit {
     }
 }
 
-/// До какого напряжения EC заряжает батарею. EC снижает его на «износ»
-/// ступенями 50–250 мВ на банку (см. docs/RESEARCH.md).
+/// EC 将电池充到的电压。EC 按“衰减”以每节 50–250 mV 的
+/// 步长降低它（见 docs/RESEARCH.md）。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ChargeVoltage {
-    /// Цель EC, мВ.
+    /// EC 目标电压，mV。
     pub charge_mv: u16,
-    /// Полное напряжение, которое просит батарея, мВ.
+    /// 电池请求的满电电压，mV。
     pub full_mv: u16,
     pub cells: u8,
 }
 
 impl ChargeVoltage {
-    /// Снижение на банку, мВ.
+    /// 每节衰减量，mV。
     pub fn derating_per_cell(self) -> u16 {
         (self.full_mv - self.charge_mv) / u16::from(self.cells.max(1))
     }
 }
 
-/// Подсветка клавиатуры (`/sys/class/leds/*:kbd_backlight`).
+/// 键盘背光（`/sys/class/leds/*:kbd_backlight`）。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct KbdBacklight {
-    /// 0 — выключена.
+    /// 0 表示关闭。
     pub brightness: u8,
     pub max_brightness: u8,
-    /// Цвет, если подсветка RGB; `None` — одноцветная.
+    /// RGB 背光时的颜色；`None` 表示单色。
     pub color: Option<[u8; 3]>,
 }
 
-/// Готовые цвета подсветки: название и RGB.
+/// 预设背光颜色：名称与 RGB。
 pub const KBD_COLORS: [(&str, [u8; 3]); 8] = [
     ("white", [255, 255, 255]),
     ("red", [255, 0, 0]),
@@ -191,7 +190,7 @@ pub const KBD_COLORS: [(&str, [u8; 3]); 8] = [
     ("purple", [160, 0, 255]),
 ];
 
-/// Цвет по названию из [`KBD_COLORS`] или `RRGGBB` / `#RRGGBB`.
+/// 按 [`KBD_COLORS`] 中的名称或 `RRGGBB` / `#RRGGBB` 解析颜色。
 pub fn parse_kbd_color(s: &str) -> Option<[u8; 3]> {
     if let Some((_, c)) = KBD_COLORS.iter().find(|(n, _)| *n == s) {
         return Some(*c);
@@ -213,9 +212,9 @@ mod tests {
         assert_eq!(PerfMode::from_raw(0x00), Some(PerfMode::Balanced));
         assert_eq!(PerfMode::from_raw(0xa0), Some(PerfMode::Office));
         assert_eq!(PerfMode::from_raw(0x10), Some(PerfMode::Turbo));
-        // «Вентиляторы на максимум» не меняет режим.
+        // “风扇全速”不改变模式。
         assert_eq!(PerfMode::from_raw(0x50), Some(PerfMode::Turbo));
-        // Биты 0x80 без 0x20 tuxedo_io не ставит.
+        // 0x80 位在没有 0x20 时 tuxedo_io 不会设置。
         assert_eq!(PerfMode::from_raw(0x80), None);
     }
 
@@ -242,12 +241,12 @@ mod tests {
         assert_eq!(parse_kbd_color("#00ff80"), Some([0, 255, 128]));
         assert_eq!(parse_kbd_color("00FF80"), Some([0, 255, 128]));
         assert_eq!(parse_kbd_color("12345"), None);
-        assert_eq!(parse_kbd_color("гг0000"), None);
+        assert_eq!(parse_kbd_color("zz0000"), None);
     }
 
     #[test]
     fn effective_limit() {
-        // Завод: 0x07B9 = 0, EC лимит не соблюдает.
+        // 出厂：0x07B9 = 0，EC 不遵守上限。
         assert_eq!(ChargeLimit { percent: 0, active: false }.effective_percent(), 100);
         assert_eq!(ChargeLimit { percent: 60, active: false }.effective_percent(), 100);
         assert_eq!(ChargeLimit { percent: 60, active: true }.effective_percent(), 60);

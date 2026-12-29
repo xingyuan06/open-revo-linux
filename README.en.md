@@ -1,13 +1,13 @@
 # Open Revo for Linux
 
-[Русский](README.md) · **English** · [简体中文](README.zh.md)
+[Русский](README.ru.md) · **English** · [简体中文](README.md)
 
 Open Revo controls performance modes, battery charging and keyboard settings on
 MECHREVO laptops built on the Uniwill / TongFang platform. It includes a Qt 6
 desktop app with a tray menu, a command-line client and a system daemon.
 The desktop interface can be switched between Russian, English and Chinese in
-the **System** tab; the choice is remembered. The CLI and daemon logs remain in
-Russian. The commands below work regardless of your desktop language.
+the **System** tab; the choice is remembered. The CLI and daemon logs are in
+Chinese. The commands below work regardless of your desktop language.
 
 [Download the latest release](https://github.com/AbyssMoon/open-revo-linux/releases/latest) ·
 [Supported models](#supported-models) · [Installation](#installation) ·
@@ -66,21 +66,21 @@ firmware support. See the [hardware notes](docs/HARDWARE.md#15x-pro).
 
 If you enabled the 0.4.0 experiment, remove the line
 `options tuxedo_io experimental_x5sp4nag=1` you added under `/etc/modprobe.d/`.
-Reboot and check that `openrevo status` reports `3 режима` (three modes).
+Reboot and check that `openrevo status` reports `tuxedo_io (3 种模式)` (three modes).
 
 ### KUANGSHI
 
 Version 0.4.2 enables Office, Balanced and Turbo on the board and BIOS listed
-above. After upgrading, reboot and look for `tuxedo_io (3 режима)` in
+above. After upgrading, reboot and look for `tuxedo_io (3 种模式)` in
 `openrevo status`. No module parameter is required.
 
-Select a profile on the **Батарея** (Battery) tab or run one of these commands.
+Select a profile on the **Battery** tab or run one of these commands.
 
 | Firmware profile | Command | Typical use |
 |---|---|---|
-| Полный заряд (Full) | `openrevo charge high_capacity` | Before travelling |
-| Баланс (Balanced) | `openrevo charge balanced` | Alternating between battery and AC |
-| Всегда от сети (Stationary) | `openrevo charge stationary` | Usually plugged in |
+| Full charge | `openrevo charge high_capacity` | Before travelling |
+| Balanced | `openrevo charge balanced` | Alternating between battery and AC |
+| Stationary | `openrevo charge stationary` | Usually plugged in |
 
 The firmware determines how much the battery charges. The profiles have no
 verified percentage equivalents on this model. `openrevo limit` returns an

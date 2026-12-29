@@ -1,5 +1,5 @@
-//! Протокол между демоном (root) и клиентами (GUI, CLI):
-//! одна JSON-строка запроса — одна JSON-строка ответа через Unix-сокет.
+//! 守护进程（root）与客户端（GUI、CLI）之间的协议：
+//! 一条 JSON 请求行——一条 JSON 响应行，经由 Unix 套接字。
 
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::UnixStream;
@@ -12,7 +12,7 @@ use crate::sysinfo::SysInfo;
 
 pub const DEFAULT_SOCKET: &str = "/run/openrevo.sock";
 
-/// Путь к сокету: `$OPENREVO_SOCKET` или системный по умолчанию.
+/// 套接字路径：`$OPENREVO_SOCKET` 或系统默认值。
 pub fn socket_path() -> String {
     std::env::var("OPENREVO_SOCKET").unwrap_or_else(|_| DEFAULT_SOCKET.to_string())
 }
@@ -23,66 +23,66 @@ pub enum Request {
     Status,
     SetPerfMode { mode: PerfMode },
     SetChargeProfile { profile: ChargeProfile },
-    /// Лимит заряда, %; 100 — без лимита.
+    /// 充电上限，%；100 表示不限制。
     SetChargeLimit { percent: u8 },
     SetFnLock { enabled: bool },
-    /// Вентиляторы на максимум.
+    /// 风扇全速。
     SetFanMax { enabled: bool },
-    /// Яркость подсветки клавиатуры; 0 — выключить.
+    /// 键盘背光亮度；0 表示关闭。
     SetKbdBrightness { brightness: u8 },
     SetKbdColor { color: [u8; 3] },
     SetUsbPowershare { enabled: bool },
     SetAcAutoBoot { enabled: bool },
-    /// Повторно применить сохранённые режим, профиль и лимит заряда.
+    /// 重新应用已保存的模式、充电配置和充电上限。
     Reapply,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Status {
     pub backend: String,
-    /// Сырой `0x0751` (см. [`PerfMode::from_raw`]).
+    /// 原始 `0x0751`（见 [`PerfMode::from_raw`]）。
     pub perf_mode_raw: Option<u8>,
-    /// Режим, который демон сохранил и восстанавливает.
+    /// 守护进程保存并用于恢复的模式。
     #[serde(default)]
     pub perf_mode_saved: Option<PerfMode>,
-    /// Сколько режимов включил драйвер (3 — плата в списке, 0 — нет).
+    /// 驱动启用了多少种模式（3 —— 主板在列表中，0 —— 不在）。
     #[serde(default)]
     pub profiles_available: i32,
-    /// Если драйвер умеет лимит заряда — профиль по лимиту
-    /// ([`ChargeProfile::from_limit`]; `None` при лимите, заданном вручную),
-    /// иначе — прошивочный профиль.
+    /// 若驱动支持充电上限——按上限得到的配置
+    /// （[`ChargeProfile::from_limit`]；手动设置上限时为 `None`），
+    /// 否则为固件自带的充电配置。
     pub charge_profile: Option<ChargeProfile>,
-    /// `None` — драйвер не поддерживает лимит для этой модели.
+    /// `None` —— 驱动不支持该型号的充电上限。
     #[serde(default)]
     pub charge_limit: Option<ChargeLimit>,
     #[serde(default)]
     pub fn_lock: Option<bool>,
-    /// Вентиляторы, проценты.
+    /// 风扇，百分比。
     #[serde(default)]
     pub fan1_pct: Option<u8>,
     #[serde(default)]
     pub fan2_pct: Option<u8>,
-    /// Вентиляторы на максимум (бит `0x40` в `0x0751`).
+    /// 风扇全速（`0x0751` 中的位 `0x40`）。
     #[serde(default)]
     pub fan_max: Option<bool>,
     #[serde(default)]
     pub kbd_backlight: Option<KbdBacklight>,
-    /// Питание USB у выключенного ноутбука.
+    /// 笔记本关机时 USB 供电。
     #[serde(default)]
     pub usb_powershare: Option<bool>,
-    /// Включаться при подключении зарядки.
+    /// 接通电源时自动开机。
     #[serde(default)]
     pub ac_auto_boot: Option<bool>,
-    /// Циклы батареи.
+    /// 电池循环次数。
     #[serde(default)]
     pub battery_cycles: Option<u16>,
-    /// До какого напряжения EC заряжает батарею.
+    /// EC 给电池充电的目标电压。
     #[serde(default)]
     pub charge_voltage: Option<ChargeVoltage>,
-    /// Температура CPU, по которой EC управляет вентиляторами, °C.
+    /// EC 用于控制风扇的 CPU 温度，°C。
     #[serde(default)]
     pub ec_cpu_temp: Option<u8>,
-    /// Потребление пакета CPU за последние ~2 с, ватты.
+    /// CPU 封装最近约 2 秒的功耗，瓦特。
     #[serde(default)]
     pub cpu_power_w: Option<f64>,
     pub errors: Vec<String>,
@@ -104,9 +104,9 @@ pub enum Response {
 
 #[derive(Debug, Clone)]
 pub enum IpcError {
-    /// Демон недоступен.
+    /// 守护进程不可用。
     Connect(String),
-    /// Демон ответил ошибкой (связь есть).
+    /// 守护进程返回了错误（连接正常）。
     Daemon(String),
 }
 
@@ -127,7 +127,7 @@ pub fn request(req: &Request) -> Result<Status, IpcError> {
 
 fn send(req: &Request) -> Result<Response, IpcError> {
     let path = socket_path();
-    let conn = |e: std::io::Error| IpcError::Connect(format!("нет связи с демоном openrevod ({path}): {e}"));
+    let conn = |e: std::io::Error| IpcError::Connect(format!("无法连接到 openrevod 守护进程（{path}）：{e}"));
     let stream = UnixStream::connect(&path).map_err(conn)?;
     stream.set_read_timeout(Some(Duration::from_secs(5))).ok();
     let mut writer = stream.try_clone().map_err(conn)?;
@@ -138,7 +138,7 @@ fn send(req: &Request) -> Result<Response, IpcError> {
     let mut reply = String::new();
     BufReader::new(stream).read_line(&mut reply).map_err(conn)?;
     serde_json::from_str::<Response>(&reply)
-        .map_err(|e| IpcError::Connect(format!("непонятный ответ демона: {e}: {reply}")))
+        .map_err(|e| IpcError::Connect(format!("无法解析守护进程的响应：{e}: {reply}")))
 }
 
 #[cfg(test)]

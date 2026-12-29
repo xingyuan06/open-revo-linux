@@ -12,10 +12,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
 
-      - name: Проверка выбора GCC и обработки ошибок DKMS
+      - name: GCC 选择与 DKMS 错误处理检查
         run: bash scripts/test-driver-build.sh
 
-      - name: Системные зависимости
+      - name: 系统依赖
         run: sudo apt-get update && sudo apt-get install -y libgl1-mesa-dev libxkbcommon-dev
 
       - name: Qt 6.8.3
@@ -27,31 +27,31 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
 
-      - name: Сборка
+      - name: 构建
         run: cargo build --workspace --locked
 
-      - name: Тесты
+      - name: 测试
         run: cargo test --workspace --locked
 
-      - name: Драйвер собирается (ядро Ubuntu generic)
-        # Не под ядро раннера: облачное azure собрано без ACPI-батареи и
-        # многоцветных LED, на нём tuxedo_keyboard не линкуется.
+      - name: 驱动可构建（Ubuntu generic 内核）
+        # 不是在 runner 内核上：云上的 azure 内核编译时未包含 ACPI 电池和
+        # 多色 LED，tuxedo_keyboard 在其上无法链接。
         run: |
           set -o pipefail
           sudo apt-get install -y linux-headers-generic dkms
           kver=$(ls /usr/src | sed -n 's/^linux-headers-\(.*-generic\)$/\1/p' | sort -V | tail -1)
-          # Ядро может быть собрано не тем gcc, что стоит по умолчанию.
+          # 内核可能不是由默认 gcc 编译的。
           cc=$(sed -n 's/^CONFIG_CC_VERSION_TEXT="\(x86_64-linux-gnu-\)\?\(gcc-[0-9]*\).*/\2/p' \
               /usr/src/linux-headers-$kver/.config)
-          echo "ядро $kver, компилятор ядра: ${cc:-?}"
+          echo "内核 $kver，内核编译器：${cc:-?}"
           [ -z "$cc" ] || command -v "$cc" >/dev/null || sudo apt-get install -y "$cc"
-          # Хвост лога — в аннотацию: её видно без входа в GitHub.
+          # 日志尾部写入注解：无需进入 GitHub 也能看到。
           ./scripts/build-driver.sh "$kver" 2>&1 | tee driver.log || {
-              echo "::error title=Сборка драйвера::$(grep -v '^ *\(CC\|LD\|BTF\|MODPOST\)' driver.log | tail -15 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"
+              echo "::error title=驱动构建::$(grep -v '^ *\(CC\|LD\|BTF\|MODPOST\)' driver.log | tail -15 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"
               exit 1
           }
 
-          # Проверяем команду MAKE из поставляемого dkms.conf без загрузки модулей.
+          # 在不加载模块的情况下验证随附 dkms.conf 中的 MAKE 命令。
           ver=$(cat third_party/tuxedo-drivers/VERSION)
           src="/usr/src/openrevo-drivers-$ver"
           sudo cp -r third_party/tuxedo-drivers/src "$src"
@@ -61,25 +61,25 @@ jobs:
           sudo dkms build -m openrevo-drivers -v "$ver" -k "$kver"
 
   driver-fedora:
-    # Ядро Fedora новее, чем у Ubuntu LTS: ловим поломки API ядра заранее.
+    # Fedora 内核比 Ubuntu LTS 新：提前发现内核 API 的破坏。
     runs-on: ubuntu-24.04
     strategy:
       matrix:
         fedora: [44, 45]
     container: fedora:${{ matrix.fedora }}
     steps:
-      - name: Заголовки ядра и инструменты
-        # git — до checkout, иначе он скачает архив без .git и git diff ниже не сработает.
+      - name: 内核头文件与工具
+        # git 必须在 checkout 之前安装，否则会下载不带 .git 的压缩包，下面的 git diff 将无法工作。
         run: |
           dnf install -y --setopt=install_weak_deps=False \
               kernel-devel gcc make elfutils-libelf-devel findutils patch git curl-minimal
 
       - uses: actions/checkout@v7.0.1
 
-      - name: Драйвер собирается
+      - name: 驱动可构建
         run: ./scripts/build-driver.sh "$(ls /usr/src/kernels | sort -V | tail -1)"
 
-      - name: Патчи ложатся на исходники TUXEDO
+      - name: 补丁可应用到 TUXEDO 源码
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           ./scripts/update-driver.sh

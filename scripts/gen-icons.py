@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Рисует SVG-иконки интерфейса.
+"""绘制界面的 SVG 图标。
 
     python3 scripts/gen-icons.py   → crates/openrevo-gui/qml/img/
 
-* mode_*.svg, tray_*.svg — режимы: шкала-«спидометр» с цветом режима и символом
-  (стиль micontrol-linux); tray_* — то же на тёмном круге;
-* charge_*.svg — профили заряда: батарея, заполненная до уровня профиля;
-* fan.svg — вентилятор для карточки «сейчас»;
-* nav_*.svg — контурные иконки меню слева (nav_X_on — выбранный пункт).
+* mode_*.svg、tray_*.svg — 模式：带模式颜色和符号的「速度表」刻度
+  （micontrol-linux 风格）；tray_* — 同样内容放在深色圆底上；
+* charge_*.svg — 充电配置：按配置比例填充的电池；
+* fan.svg — 「当前」卡片用的风扇；
+* nav_*.svg — 左侧菜单的轮廓图标（nav_X_on 为选中项）。
 
-После правки пересоберите GUI: иконки встроены в ресурсы (список — в build.rs).
+修改后请重新构建 GUI：图标已嵌入资源（列表见 build.rs）。
 """
 import math
 from pathlib import Path
@@ -17,9 +17,9 @@ from pathlib import Path
 OUT = Path(__file__).resolve().parent.parent / "crates/openrevo-gui/qml/img"
 OUT.mkdir(parents=True, exist_ok=True)
 
-# --- режимы ------------------------------------------------------------------
+# --- 模式 ------------------------------------------------------------------
 
-# режим: (доля шкалы, цвет, символ)
+# 模式：(刻度比例, 颜色, 符号)
 MODES = {
     "office": (0.25, "#38bdf8", "moon"),
     "balanced": (0.5, "#34d399", "equal"),
@@ -27,7 +27,7 @@ MODES = {
 }
 
 GLYPHS = {
-    # полумесяц: дуга внешней окружности (50,52 r15) и внутренней (57,46 r12)
+    # 月牙：外圆弧 (50,52 r15) 与内圆弧 (57,46 r12)
     "moon": '<path d="M64.64 55.25 A15 15 0 1 1 49.02 37.03 A12 12 0 0 0 64.64 55.25 Z" fill="{c}"/>',
     "equal": '<g stroke="{c}" stroke-width="5" stroke-linecap="round">'
              '<line x1="39" y1="46" x2="61" y2="46"/><line x1="39" y1="58" x2="61" y2="58"/></g>',
@@ -77,12 +77,12 @@ def gauge(frac, color, glyph, background=False):
 for name, (frac, color, glyph) in MODES.items():
     (OUT / f"mode_{name}.svg").write_text(gauge(frac, color, glyph))
     (OUT / f"tray_{name}.svg").write_text(gauge(frac, color, glyph, background=True))
-# Режим неизвестен / нет связи с демоном.
+# 模式未知 / 与守护进程无连接。
 (OUT / "tray_unknown.svg").write_text(gauge(0, "#9ca3af", "equal", background=True))
 
-# --- профили заряда ----------------------------------------------------------
+# --- 充电配置 ----------------------------------------------------------
 
-# профиль: (доля заполнения, цвет)
+# 配置：(填充比例, 颜色)
 CHARGE = {
     "high_capacity": (1.0, "#fbbf24"),
     "balanced": (0.8, "#34d399"),
@@ -91,7 +91,7 @@ CHARGE = {
 
 
 def battery(frac, color):
-    # Корпус 16..80 по x, 30..70 по y; заливка внутри с отступом 6.
+    # 电池外壳 x 为 16..80，y 为 30..70；内部填充有 6 的边距。
     x0, x1 = 22, 74
     fill = (x1 - x0) * frac
     return (
@@ -108,7 +108,7 @@ def battery(frac, color):
 for name, (frac, color) in CHARGE.items():
     (OUT / f"charge_{name}.svg").write_text(battery(frac, color))
 
-# --- вентилятор --------------------------------------------------------------
+# --- 风扇 --------------------------------------------------------------
 
 blades = []
 for i in range(4):
@@ -122,24 +122,24 @@ for i in range(4):
     + '<circle cx="50" cy="50" r="7" fill="#1f1f1f" stroke="#8a8a8a" stroke-width="3"/></svg>\n'
 )
 
-# --- меню слева --------------------------------------------------------------
+# --- 左侧菜单 --------------------------------------------------------------
 
-# Серый читается и на светлой, и на тёмной теме; выбранный — цвет выделения Fusion.
+# 灰色在浅色和深色主题下都清晰可见；选中项使用 Fusion 的高亮色。
 NAV_COLORS = {"": "#7b8189", "_on": "#2f7fc1"}
 
 NAV = {
-    # шкала-спидометр со стрелкой
+    # 带指针的速度表刻度
     "perf": '<path d="M4.6 17.5 A8.5 8.5 0 1 1 19.4 17.5"/>'
             '<path d="M12 13.5 L16 9"/><circle cx="12" cy="13.5" r="1.3" fill="{c}"/>',
-    # батарея с молнией
+    # 带闪电的电池
     "battery": '<rect x="2.5" y="7" width="17" height="10" rx="2.5"/>'
                '<path d="M21.5 10.5 V13.5"/>'
                '<path d="M11.8 9 L9 12.3 H12.2 L10.2 15" stroke-width="1.6"/>',
-    # клавиатура
+    # 键盘
     "keys": '<rect x="2.5" y="6" width="19" height="12" rx="2.5"/>'
             '<path d="M6 9.5 H6.01 M9.3 9.5 H9.31 M12.6 9.5 H12.61 M15.9 9.5 H15.91 M18 9.5 H18.01'
             ' M7.5 12.2 H7.51 M10.8 12.2 H10.81 M14.1 12.2 H14.11 M17 12.2 H17.01 M8 15 H16" stroke-width="1.9"/>',
-    # микросхема процессора
+    # 处理器芯片
     "system": '<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="0.8"/>'
               '<path d="M9.5 3 V6 M14.5 3 V6 M9.5 18 V21 M14.5 18 V21'
               ' M3 9.5 H6 M3 14.5 H6 M18 9.5 H21 M18 14.5 H21"/>',
@@ -158,4 +158,4 @@ for name, body in NAV.items():
     for suffix, color in NAV_COLORS.items():
         (OUT / f"nav_{name}{suffix}.svg").write_text(nav(body, color))
 
-print("готово:", OUT)
+print("完成：", OUT)

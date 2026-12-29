@@ -4,7 +4,7 @@
  				result = 2;
  			else if (uw_feats->uniwill_profile_v1_three_profs || uw_feats->uniwill_profile_v1_three_profs_leds_only)
  				result = 3;
-+			/* 15X PRO: expose modes without enabling 15X EC quirks. */
++			/* 15X PRO：开放模式，但不启用 15X 的 EC 特殊功能。 */
 +			else if (dmi_match(DMI_SYS_VENDOR, "MECHREVO") &&
 +				 dmi_match(DMI_BOARD_NAME, "WUJIE Series-X5SP4NAG") &&
 +				 dmi_match(DMI_BIOS_VERSION, "N.1.20MRO17"))

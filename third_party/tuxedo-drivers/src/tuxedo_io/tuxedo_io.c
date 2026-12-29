@@ -525,15 +525,15 @@ static int uw_set_performance_profile_v1(enum uw_perf_profiles_v1 profile)
 }
 
 /*
- * Open Revo: charge limit on MECHREVO boards (TongFang GXxHRXx, EC 2.12).
+ * Open Revo：MECHREVO 主板（TongFang GXxHRXx，EC 2.12）的充电上限。
  *
- * 0x07B9 bits 0-6 hold the limit in percent, 0x0742 bit 2 is set while the EC
- * enforces it. The EC enforces the limit only if 0x07C3 or 0x0770 equals 4 or
- * 5, or if its stored copy of the limit (0x087F, not host accessible) is
- * valid. MECHREVO ships an invalid stored limit, so writes to 0x07B9 are
- * ignored. Setting 0x07C3 to 4 for about two seconds makes the EC enable the
- * limit and save 0x07B9 as the stored limit; afterwards 0x07B9 works directly.
- * See https://gist.github.com/w568w/957976b59906e0ce5d6c13ad342e1593
+ * 0x07B9 的第 0-6 位保存百分比上限；0x0742 的第 2 位在 EC 执行上限时置位。
+ * 仅当 0x07C3 或 0x0770 等于 4 或 5，或 EC 保存的上限副本（0x087F，主机
+ * 不可访问）有效时，EC 才会执行上限。MECHREVO 出厂时该副本无效，因此
+ * 写入 0x07B9 会被忽略。将 0x07C3 设为 4 约两秒，会让 EC 启用上限并
+ * 把 0x07B9 保存为副本；之后 0x07B9 可以直接生效。
+ *
+ * 参见 https://gist.github.com/w568w/957976b59906e0ce5d6c13ad342e1593
  */
 #define UW_EC_CHARGE_LIMIT		0x07b9
 #define UW_EC_CHARGE_LIMIT_MASK		0x7f
@@ -601,16 +601,16 @@ static int uw_charge_limit_unlock(void)
 	status = uniwill_read_ec_ram(UW_EC_CHARGE_STATE2, &state2);
 	if (status < 0)
 		return status;
-	// The EC already takes the limit from 0x07B9; nothing to work around.
+	// EC 已从 0x07B9 采用上限；无需绕过。
 	if (uw_charge_state_enables_limit(state) || uw_charge_state_enables_limit(state2))
 		return 0;
 
 	status = uniwill_write_ec_ram(UW_EC_CHARGE_STATE, UW_EC_CHARGE_STATE_LIMIT);
 	if (status < 0)
 		return status;
-	// The EC checks the state once per second.
+	// EC 每秒检查一次状态。
 	msleep(2000);
-	// Restore only our own value: the EC may have changed the state meanwhile.
+	// 只恢复我们写入的值：EC 可能在此期间修改了状态。
 	status = uniwill_read_ec_ram(UW_EC_CHARGE_STATE, &now);
 	if (status >= 0 && now == UW_EC_CHARGE_STATE_LIMIT)
 		status = uniwill_write_ec_ram(UW_EC_CHARGE_STATE, state);
@@ -751,11 +751,11 @@ static long uniwill_ioctl_interface(struct file *file, unsigned int cmd, unsigne
 				result = 2;
 			else if (uw_feats->uniwill_profile_v1_three_profs || uw_feats->uniwill_profile_v1_three_profs_leds_only)
 				result = 3;
-			/* 15X PRO: expose modes without enabling 15X EC quirks. */
+			/* 15X PRO：开放模式，但不启用 15X 的 EC 特殊功能。 */
 			else if (dmi_match(DMI_SYS_VENDOR, "MECHREVO") &&
 				 dmi_match(DMI_BOARD_NAME, "WUJIE Series-X5SP4NAG"))
 				result = 3;
-			/* KUANGSHI: keep the firmware fan curve and charging profiles. */
+			/* KUANGSHI：保留固件风扇曲线和充电配置。 */
 			else if (dmi_match(DMI_SYS_VENDOR, "MECHREVO") &&
 				 dmi_match(DMI_BOARD_NAME, "KUANGSHI-JIGUANG Series-X6xx57TW") &&
 				 dmi_match(DMI_BIOS_VERSION, "N.1.15MRO07"))

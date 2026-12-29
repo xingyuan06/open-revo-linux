@@ -113,7 +113,7 @@ QT_QPA_PLATFORM=offscreen ./target/debug/openrevo-gui --page 1 --screenshot out.
 
 ```json
 {"result": "ok", "status": {
-  "backend": "tuxedo_io (3 режима)", "perf_mode_raw": 0, "perf_mode_saved": "balanced",
+  "backend": "tuxedo_io (3 种模式)", "perf_mode_raw": 0, "perf_mode_saved": "balanced",
   "profiles_available": 3, "charge_profile": "stationary",
   "charge_limit": {"percent": 60, "active": true}, "fn_lock": false,
   "fan1_pct": 25, "fan2_pct": 0, "fan_max": false,
@@ -122,7 +122,7 @@ QT_QPA_PLATFORM=offscreen ./target/debug/openrevo-gui --page 1 --screenshot out.
   "charge_voltage": {"charge_mv": 16800, "full_mv": 17800, "cells": 4},
   "ec_cpu_temp": 43, "cpu_power_w": 3.1, "errors": [],
   "sysinfo": {"vendor": "MECHREVO", "product": "WUJIE15XA", "board": "WUJIE15-GX5HRXG", …}}}
-{"result": "error", "message": "режим «turbo» не включился: EC сообщает 0x00"}
+{"result": "error", "message": "模式「turbo」未启用：EC 报告 0x00"}
 ```
 
 - При `charge_limit: null` на KUANGSHI `set_charge_profile` выбирает штатный профиль
@@ -186,8 +186,8 @@ CI проверяет, что патчи ложатся на исходники 
 
 Релиз собирает CI (`.github/workflows/release.yml`) по тегу `v*`:
 
-1. Обновите версию в `Cargo.toml` (`workspace.package.version`) и `Cargo.lock`, раздел в `CHANGELOG.md`
-   и `%changelog` в `packaging/rpm/openrevo.spec`, закоммитьте.
+1. Обновите версию в `Cargo.toml` (`workspace.package.version`) и `Cargo.lock`, разделы в `CHANGELOG.md`
+   и `CHANGELOG.zh.md`, а также `%changelog` в `packaging/rpm/openrevo.spec`, закоммитьте.
 2. Проверьте на ноутбуке: `./scripts/make-rpm.sh` (или `make-deb.sh`), установка пакета,
    `openrevo status`.
 3. `git tag vX.Y.Z && git push origin main vX.Y.Z`.
@@ -196,7 +196,7 @@ CI проверяет, что патчи ложатся на исходники 
 дистрибутивах постарше Fedora), из той же сборки RPM в контейнере `fedora:45`, релиз на GitHub
 с `openrevo-portable.tar.xz`, `openrevo-X.Y.Z-1.x86_64.rpm` и `openrevo_X.Y.Z_amd64.deb` —
 через `GITHUB_TOKEN`, отдельный токен не нужен. Описание релиза — раздел `## X.Y.Z` из
-CHANGELOG.md. Тег, не совпадающий с версией в `Cargo.toml`, сборку останавливает.
+CHANGELOG.zh.md. Тег, не совпадающий с версией в `Cargo.toml`, сборку останавливает.
 
 Файлы пакетов: общие (юнит, `dkms.conf`, `dkms-setup.sh`, ярлыки, обёртка GUI) —
 `packaging/common/`, спек — `packaging/rpm/`, `control` и скрипты установки — `packaging/deb/`.
