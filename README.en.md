@@ -30,7 +30,7 @@ cat /sys/class/dmi/id/{sys_vendor,product_name,board_name,bios_version,ec_firmwa
 |---|---|---|---|
 | [WUJIE 15X](#wujie-15x) (无界15X, Ryzen 7 8845HS) | `WUJIE15-GX5HRXG` | Any | Three modes, charge limits, keyboard, fans and power settings |
 | [WUJIE 15X PRO](#wujie-15x-pro) (Ryzen AI 9 365 / 9 H 365) | `WUJIE Series-X5SP4NAG` | Any with driver 4.25.0.7 or later | Three modes, RGB, monitoring and firmware charging profiles |
-| [KUANGSHI Series](#kuangshi) (Core i9-14900HX, RTX 5070 Ti Laptop) | `KUANGSHI-JIGUANG Series-X6xx57TW` | `N.1.15MRO07` | Three modes and firmware charging profiles |
+| [KUANGSHI Series](#kuangshi) (Core i9-14900HX, RTX 5070 Ti Laptop) | `KUANGSHI-JIGUANG Series-X6xx57TW` | Any | Three modes and firmware charging profiles |
 
 ### WUJIE 15X
 
@@ -70,9 +70,11 @@ Reboot and check that `openrevo status` reports `tuxedo_io (3 种模式)` (three
 
 ### KUANGSHI
 
-Version 0.4.2 enables Office, Balanced and Turbo on the board and BIOS listed
-above. After upgrading, reboot and look for `tuxedo_io (3 种模式)` in
-`openrevo status`. No module parameter is required.
+The driver matches the vendor and board name, without checking BIOS and EC
+versions. Switching between Office, Balanced and Turbo was verified on BIOS
+`N.1.15MRO07` (EC 1.11) and `N.1.21MRO16` (EC 1.26). After upgrading, reboot and
+look for `tuxedo_io (3 种模式)` in `openrevo status`. No module parameter is
+required.
 
 Select a profile on the **Battery** tab or run one of these commands.
 

@@ -44,7 +44,7 @@ laptops on Linux. Rust + Qt 6.*
 |---|---|---|---|
 | MECHREVO WUJIE 15X (无界15X, Ryzen 7 8845HS) | WUJIE15-GX5HRXG | Любые | Три режима, лимит заряда, подсветка, Fn Lock, вентиляторы и питание¹ |
 | MECHREVO WUJIE 15X PRO (Ryzen AI 9 365 / 9 H 365) | WUJIE Series-X5SP4NAG | Любые с драйвером 4.25.0.7 | Три режима, RGB, телеметрия и штатные профили заряда. [Проверенные прошивки](#15x-pro) |
-| MECHREVO KUANGSHI Series (Core i9-14900HX, RTX 5070 Ti Laptop) | KUANGSHI-JIGUANG Series-X6xx57TW | N.1.15MRO07 | Три режима и [штатные профили заряда](#kuangshi) |
+| MECHREVO KUANGSHI Series (Core i9-14900HX, RTX 5070 Ti Laptop) | KUANGSHI-JIGUANG Series-X6xx57TW | Любые | Три режима и [штатные профили заряда](#kuangshi) |
 
 Почему «здоровье» батареи занижено (на нашем WUJIE 15X EC недозаряжает её на 1 В) — в
 [docs/RESEARCH.md](docs/RESEARCH.md#напряжение-заряда-и-износ-батареи).
@@ -78,9 +78,10 @@ laptops on Linux. Rust + Qt 6.*
 
 ### KUANGSHI
 
-С версии 0.4.2 «Офис», «Баланс» и «Турбо» доступны без дополнительных настроек
-на плате `KUANGSHI-JIGUANG Series-X6xx57TW` с BIOS `N.1.15MRO07`.
-После обновления перезагрузитесь и проверьте `openrevo status`. Ожидается «3 种模式».
+Драйвер сопоставляет производителя и плату и не проверяет версии BIOS и EC.
+Переключение «Офис» / «Баланс» / «Турбо» проверено на BIOS `N.1.15MRO07`
+(EC 1.11) и `N.1.21MRO16` (EC 1.26). После обновления перезагрузитесь и проверьте
+`openrevo status`. Ожидается «3 种模式». Параметры модуля не нужны.
 
 Во вкладке «Батарея» выберите профиль прошивки или выполните одну из команд ниже.
 

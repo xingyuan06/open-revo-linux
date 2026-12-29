@@ -40,7 +40,7 @@
 4. `0004-profile-errors.patch`——在写入模式前检查读取结果，
    并通过 ioctl 返回 EC 错误和参数复制错误。
 5. `0005-x5sp4nag-modes.patch`——为使用 BIOS N.1.20MRO17 的 15X PRO 启用三种模式。
-6. `0006-kuangshi-x6xx57tw-modes.patch`——为使用 BIOS N.1.15MRO07 的 KUANGSHI 启用三种模式。
+6. `0006-kuangshi-x6xx57tw-modes.patch`——按厂商和主板名在 KUANGSHI 上启用三种模式，不检查 BIOS。
 7. `0007-x5sp4nag-board.patch`——移除 0005 对 15X PRO 的 BIOS 限制。
 
 软件包中仅包含 `tuxedo_keyboard`、`uniwill_wmi`、`clevo_wmi`、`clevo_acpi`、
@@ -133,9 +133,9 @@ CLI 则输出两种供电下的结果。对于 15X PRO，这些数值
 
 ## KUANGSHI
 
-在 0.4.2 中，当 `sys_vendor` 为 `MECHREVO`、`board_name` 为
-`KUANGSHI-JIGUANG Series-X6xx57TW`、且 `bios_version` 为 `N.1.15MRO07` 时，
-驱动 4.25.0.5 在查询 `R_UW_PROFS_AVAILABLE` 时返回 3。EC 版本不参与 DMI 检查。
+当前驱动在 `sys_vendor` 为 `MECHREVO`、`board_name` 为
+`KUANGSHI-JIGUANG Series-X6xx57TW` 时，查询 `R_UW_PROFS_AVAILABLE` 会返回 3，
+不再检查 BIOS 和 EC 版本。0.4.2 中曾要求 BIOS `N.1.15MRO07`。
 
 在一台配有 EC 1.11、Core i9-14900HX 和 GeForce RTX 5070 Ti Laptop 的笔记本上，
 机主在 Pop!_OS 26.04、内核 7.2.15-76070215-generic 上验证了本地构建的 0.4.0。
@@ -152,8 +152,8 @@ CLI 则输出两种供电下的结果。对于 15X PRO，这些数值
 这些是单独的测量。目前还没有足够数据来制作长时间与短时间功耗限制表。
 在本地构建中，`uniwill_profile_v1_three_profs` 标志
 也会启用将风扇曲线复制到 `0x0743–0x0747`。补丁 0006
-只改变 `tuxedo_io` 中关于模式可用性的返回值。使用该版本补丁时的模式切换
-和散热情况仍有待在这台笔记本上验证。
+只改变 `tuxedo_io` 中关于模式可用性的返回值。已在 BIOS `N.1.21MRO16`
+（EC 1.26）上验证该补丁的模式切换；该固件上的功耗和散热尚未测量。
 
 机主还确认了背光、Fn Lock 以及 `high_capacity`、`balanced`、
 `stationary` 配置。驱动通过 `0x078E` 的第 3 位判断是否支持这些配置，

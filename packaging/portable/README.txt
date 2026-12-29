@@ -22,7 +22,7 @@ MECHREVO（Uniwill / TongFang）笔记本的性能模式与充电配置，无需
    在 MECHREVO WUJIE 15X（WUJIE15-GX5HRXG）和 15X PRO（WUJIE Series-X5SP4NAG）上，
    无论 BIOS 和 EC 版本如何，三种模式都可用。15X PRO 的交流与电池功耗数据
    是在 BIOS N.1.10MRO07、EC 1.3 上测得的。
-   在 KUANGSHI（X6xx57TW，BIOS N.1.15MRO07）上，三种模式以及
+   在 KUANGSHI（X6xx57TW，任意 BIOS）上，三种模式以及
    固件充电配置 high_capacity、balanced 和 stationary 均可用。
    15X PRO 与 KUANGSHI 不支持按百分比设置充电上限。
 

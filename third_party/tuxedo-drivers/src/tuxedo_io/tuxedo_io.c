@@ -755,10 +755,9 @@ static long uniwill_ioctl_interface(struct file *file, unsigned int cmd, unsigne
 			else if (dmi_match(DMI_SYS_VENDOR, "MECHREVO") &&
 				 dmi_match(DMI_BOARD_NAME, "WUJIE Series-X5SP4NAG"))
 				result = 3;
-			/* KUANGSHI：保留固件风扇曲线和充电配置。 */
+			/* KUANGSHI：按厂商和主板匹配，保留固件风扇曲线和充电配置。 */
 			else if (dmi_match(DMI_SYS_VENDOR, "MECHREVO") &&
-				 dmi_match(DMI_BOARD_NAME, "KUANGSHI-JIGUANG Series-X6xx57TW") &&
-				 dmi_match(DMI_BIOS_VERSION, "N.1.15MRO07"))
+				 dmi_match(DMI_BOARD_NAME, "KUANGSHI-JIGUANG Series-X6xx57TW"))
 				result = 3;
 			copy_result = copy_to_user((void *) arg, &result, sizeof(result));
 			break;

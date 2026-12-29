@@ -24,7 +24,7 @@ cat /sys/class/dmi/id/{sys_vendor,product_name,board_name,bios_version,ec_firmwa
 |---|---|---|---|
 | [无界 15X](#无界-15x)（WUJIE 15X，Ryzen 7 8845HS） | `WUJIE15-GX5HRXG` | 任意 | 三种模式、充电上限、键盘、风扇与电源设置 |
 | [无界 15X PRO](#无界-15x-pro)（WUJIE 15X PRO，Ryzen AI 9 365 / 9 H 365） | `WUJIE Series-X5SP4NAG` | 任意，需驱动 4.25.0.7 或更高版本 | 三种模式、RGB、监控与固件充电配置 |
-| [旷世 KUANGSHI](#旷世-kuangshi)（Core i9-14900HX，RTX 5070 Ti Laptop） | `KUANGSHI-JIGUANG Series-X6xx57TW` | `N.1.15MRO07` | 三种模式与固件充电配置 |
+| [旷世 KUANGSHI](#旷世-kuangshi)（Core i9-14900HX，RTX 5070 Ti Laptop） | `KUANGSHI-JIGUANG Series-X6xx57TW` | 任意 | 三种模式与固件充电配置 |
 
 ### 无界 15X
 
@@ -45,7 +45,7 @@ GUI 和 CLI 中的功耗数据来自本主板的实测，仅供参考；其他�
 
 ### 旷世 KUANGSHI
 
-0.4.2 版在上表列出的主板和 BIOS 上启用 `Office`、`Balanced` 和 `Turbo`。升级后请重启，并在 `openrevo status` 中确认出现 `tuxedo_io (3 种模式)`。无需设置任何模块参数。
+驱动按厂商和主板名匹配，不再检查 BIOS 和 EC 版本。`Office`、`Balanced` 和 `Turbo` 之间的切换已在 BIOS `N.1.15MRO07`（EC 1.11）和 `N.1.21MRO16`（EC 1.26）上验证。升级后请重启，并在 `openrevo status` 中确认出现 `tuxedo_io (3 种模式)`。无需设置任何模块参数。
 
 在 **电池** 标签页中选择固件配置，或运行下列命令。
 

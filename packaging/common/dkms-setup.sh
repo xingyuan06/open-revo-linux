@@ -27,7 +27,8 @@ case "$ACTION" in
         for k in /lib/modules/*; do
             [ -e "$k/build" ] || continue
             kernel=${k##*/}
-            if dkms build -m "$NAME" -v "$VER" -k "$kernel"; then
+            # 强制重建：同一驱动版本下源码/补丁变化时，DKMS 可能复用旧模块。
+            if dkms build -m "$NAME" -v "$VER" -k "$kernel" --force; then
                 ready="$ready $kernel"
             else
                 echo "openrevo: $kernel 构建失败。请检查编译器和 DKMS 日志：" >&2

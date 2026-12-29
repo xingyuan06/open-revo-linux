@@ -1,5 +1,10 @@
 # 更新记录
 
+## 未发布
+
+- MECHREVO KUANGSHI：不再检查 BIOS 版本，按厂商和主板名启用三种模式；已在 BIOS `N.1.21MRO16`（EC 1.26）上验证三种模式切换。
+- DKMS 安装现在总是强制重新编译驱动，避免同一驱动版本下修改补丁后仍复用旧模块。
+
 ## 0.4.3
 
 - [MECHREVO WUJIE 15X PRO](https://github.com/AbyssMoon/open-revo-linux/blob/v0.4.3/README.md#15x-pro)（`WUJIE Series-X5SP4NAG`）现在无论 BIOS 和 EC 版本如何，均可使用“办公”“均衡”和“极速”模式。普通 WUJIE 15X（`WUJIE15-GX5HRXG`）此前就已经不再受固件版本限制。
